@@ -1,15 +1,27 @@
-import { DataTable } from '@/components/main/data-table'
-import React from 'react'
-import data from "../../../data.json"
-import { SiteHeader } from '@/components/main/site-header'
+"use client";
 
-
+import { DataTable } from "@/components/main/data-table";
+import React from "react";
+import data from "@/components/dashboard/data.json";
+import { SiteHeader } from "@/components/main/site-header";
+import { Building2 } from "lucide-react";
 
 export default function DepartmentsPage() {
   return (
-    <div>
-      <SiteHeader />
+    <div className="flex flex-1 flex-col">
+      <SiteHeader title="Departments" />
+      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+            <Building2 className="size-7 text-primary" />
+            Departments Directory
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Manage organization units, hierarchy, and member allocations.
+          </p>
+        </div>
         <DataTable data={data} />
+      </div>
     </div>
-  )
+  );
 }

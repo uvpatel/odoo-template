@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { PricingTable } from "@clerk/nextjs";
 import {
   CreditCard,
   Sparkles,
@@ -13,7 +12,6 @@ import {
   Receipt,
   Calendar,
   Lock,
-  
   ArrowRight,
   HelpCircle,
   Download,
@@ -25,7 +23,8 @@ import {
 import Link from "next/link";
 import { toast } from "sonner";
 
-import { SiteHeader } from "@/components/main/site-header";
+import { SiteHeader } from "@/components/site-header";
+import { useAppStore } from "@/stores/use-app-store";
 import {
   Card,
   CardContent,
@@ -37,13 +36,69 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function BillingPage() {
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("annual");
+  const activeTeam = useAppStore((state) => state.activeTeam);
+  const setActiveTeam = useAppStore((state) => state.setActiveTeam);
 
   const handleDownloadInvoice = (invoiceId: string) => {
     toast.success(`Downloading invoice ${invoiceId}...`);
+  };
+
+  const plans = [
+    {
+      name: "Starter",
+      planKey: "Free",
+      price: "$0",
+      period: "forever",
+      description: "Ideal for small agile teams getting started with HRMS basics.",
+      features: [
+        "Up to 15 employees",
+        "Basic daily attendance logging",
+        "Standard leave requests",
+        "Community support",
+      ],
+      current: activeTeam.plan === "Free",
+    },
+    {
+      name: "Startup Pro",
+      planKey: "Startup",
+      price: "$49",
+      period: "per month",
+      description: "Complete attendance, leave balances, and departmental structure.",
+      features: [
+        "Up to 100 employees",
+        "Real-time attendance & geofencing",
+        "Multi-tier leave approvals",
+        "Payroll generation & export",
+        "Priority email support",
+      ],
+      popular: true,
+      current: activeTeam.plan === "Startup",
+    },
+    {
+      name: "Enterprise Scale",
+      planKey: "Enterprise",
+      price: "$199",
+      period: "per month",
+      description: "Dedicated infrastructure, custom workflows, and unlimited scale.",
+      features: [
+        "Unlimited employees",
+        "Custom role-based permissions",
+        "Automated payslip disbursement",
+        "Dedicated account manager",
+        "99.9% uptime SLA",
+      ],
+      current: activeTeam.plan === "Enterprise",
+    },
+  ];
+
+  const handleSelectPlan = (plan: typeof plans[0]) => {
+    setActiveTeam({
+      ...activeTeam,
+      plan: plan.planKey,
+    });
+    toast.success(`Switched workspace subscription to ${plan.name} (${plan.planKey})`);
   };
 
   const invoices = [
@@ -89,7 +144,7 @@ export default function BillingPage() {
     {
       question: "Can I get custom invoices with my company VAT/Tax ID?",
       answer:
-        "Yes! You can add your company billing address, Tax ID, and custom invoice notes in your Clerk billing portal.",
+        "Yes! You can add your company billing address, Tax ID, and custom invoice notes in your account billing portal.",
     },
   ];
 
@@ -98,33 +153,31 @@ export default function BillingPage() {
       <SiteHeader title="Settings & Billing" />
 
       <div className="flex flex-1 flex-col gap-8 p-4 md:p-6 lg:p-10 max-w-7xl mx-auto w-full">
-        {/* Navigation Tabs Header */}
-        <div className="flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Page Header */}
+        <div className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-              <Link href="/dashboard/settings" className="hover:text-foreground transition-colors">
+              <Link href="/dashboard" className="hover:text-foreground transition-colors">
+                Dashboard
+              </Link>
+              <span>/</span>
+              <Link href="/settings" className="hover:text-foreground transition-colors">
                 Settings
               </Link>
               <span>/</span>
-              <span className="text-foreground font-medium">Billing & Plans</span>
+              <span className="text-foreground font-medium">Billing</span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
               <CreditCard className="size-7 text-primary" />
-              Plans & Billing
+              Subscription, Plans & Invoices
             </h1>
             <p className="text-sm text-muted-foreground">
-              Manage your company subscription, seat allocation, payment details, and invoices.
+              Manage your workspace billing tier, payment methods, employee seat capacity, and invoices.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <Link href="/dashboard/settings/team">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Users className="size-4" />
-                Team Settings
-              </Button>
-            </Link>
-            <Link href="/dashboard/people">
+            <Link href="/people">
               <Button variant="outline" size="sm" className="gap-1.5">
                 <Building2 className="size-4" />
                 Directory
@@ -136,14 +189,14 @@ export default function BillingPage() {
         {/* Current Active Subscription Banner */}
         <div className="relative overflow-hidden rounded-2xl border bg-linear-to-br from-primary/10 via-card to-card p-6 md:p-8 shadow-xs">
           <div className="absolute right-0 top-0 -mt-10 -mr-10 size-60 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-          
+
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-center">
             {/* Plan Info */}
             <div className="space-y-3 lg:col-span-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className="bg-primary text-primary-foreground font-semibold px-3 py-1 gap-1.5 shadow-xs">
                   <Sparkles className="size-3.5" />
-                  Active Plan: Enterprise Scale
+                  Active Plan: {activeTeam.plan} ({activeTeam.name})
                 </Badge>
                 <Badge variant="outline" className="border-emerald-500/30 text-emerald-600 bg-emerald-500/10 dark:text-emerald-400">
                   <CheckCircle2 className="size-3 mr-1" />
@@ -152,11 +205,12 @@ export default function BillingPage() {
               </div>
 
               <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                $199<span className="text-base font-normal text-muted-foreground">/month</span>
+                {activeTeam.plan === "Enterprise" ? "$199" : activeTeam.plan === "Startup" ? "$49" : "$0"}
+                <span className="text-base font-normal text-muted-foreground">/month</span>
               </h2>
 
               <p className="text-sm text-muted-foreground max-w-xl">
-                Your enterprise tier includes unlimited attendance regularization, payroll generation,
+                Your tier includes unlimited attendance regularization, payroll generation,
                 multi-department shift scheduling, and priority SLA support.
               </p>
 
@@ -210,36 +264,55 @@ export default function BillingPage() {
             </p>
           </div>
 
-          {/* Clerk Pricing Table Container with Custom Design Tokens */}
-          <div className="rounded-2xl border bg-card p-4 sm:p-6 lg:p-8 shadow-xs">
-            <div className="clerk-pricing-wrapper">
-              <PricingTable
-                appearance={{
-                  variables: {
-                    colorPrimary: "var(--primary)",
-                    colorBackground: "transparent",
-                    colorNeutral: "var(--foreground)",
-                    borderRadius: "0.875rem",
-                    fontFamily: "inherit",
-                  },
-                  elements: {
-                    pricingTable: "w-full",
-                    pricingTableCard:
-                      "border border-border/80 bg-card rounded-2xl shadow-xs hover:shadow-md transition-all p-6",
-                    pricingTableCardHeader: "pb-4 border-b border-border/50",
-                    pricingTableCardTitle: "text-xl font-bold text-foreground",
-                    pricingTableCardDescription: "text-sm text-muted-foreground mt-1",
-                    pricingTableCardPrice: "text-3xl font-extrabold text-foreground my-4",
-                    pricingTableCardFeaturesList: "space-y-2.5 py-4",
-                    pricingTableCardFeature: "text-sm text-muted-foreground flex items-center gap-2",
-                    pricingTableCardButton:
-                      "w-full rounded-xl font-medium shadow-xs transition-all h-10 text-sm",
-                    pricingTableCardButton__highlighted:
-                      "bg-primary text-primary-foreground hover:bg-primary/90",
-                  },
-                }}
-              />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+            {plans.map((plan) => (
+              <Card
+                key={plan.name}
+                className={`flex flex-col justify-between relative transition-all ${
+                  plan.popular ? "border-primary shadow-md ring-1 ring-primary/20" : ""
+                }`}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <Badge className="bg-primary text-primary-foreground px-3 py-0.5 text-xs font-medium">
+                      Most Popular
+                    </Badge>
+                  </div>
+                )}
+
+                <CardHeader>
+                  <CardTitle className="text-xl">{plan.name}</CardTitle>
+                  <CardDescription className="text-xs">{plan.description}</CardDescription>
+                  <div className="pt-4 flex items-baseline gap-1">
+                    <span className="text-3xl font-bold tracking-tight">{plan.price}</span>
+                    <span className="text-xs text-muted-foreground">/ {plan.period}</span>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="space-y-2.5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground pb-1">
+                    What&apos;s included
+                  </div>
+                  {plan.features.map((feature, i) => (
+                    <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Check className="size-3.5 text-primary shrink-0" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </CardContent>
+
+                <CardFooter className="pt-4">
+                  <Button
+                    onClick={() => handleSelectPlan(plan)}
+                    variant={plan.current ? "outline" : plan.popular ? "default" : "secondary"}
+                    className="w-full text-xs"
+                    disabled={plan.current}
+                  >
+                    {plan.current ? "Current Plan" : `Select ${plan.name}`}
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
           </div>
         </div>
 
@@ -311,79 +384,29 @@ export default function BillingPage() {
           </Card>
         </div>
 
-        {/* Security & FAQ Section */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {/* FAQs */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <HelpCircle className="size-5 text-primary" />
-                Frequently Asked Questions
-              </CardTitle>
-              <CardDescription>
-                Common questions about Dayflow billing and seat management.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {faqs.map((faq, idx) => (
-                <div key={idx} className="rounded-xl border bg-muted/20 p-3.5 space-y-1">
-                  <h4 className="font-medium text-sm text-foreground">{faq.question}</h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{faq.answer}</p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+        {/* FAQs */}
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+              <HelpCircle className="size-5 text-primary" />
+              Frequently Asked Questions
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Common questions about subscriptions, seating, and billing policies.
+            </p>
+          </div>
 
-          {/* Enterprise Support & Security Guarantee */}
-          <div className="flex flex-col gap-6">
-            <Card className="border-primary/20 bg-linear-to-br from-primary/5 via-card to-card">
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Zap className="size-5 text-amber-500" />
-                  Need a Custom Enterprise Agreement?
-                </CardTitle>
-                <CardDescription>
-                  For organizations with over 500+ employees requiring dedicated instance hosting, custom SSO, or SLA guarantees.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Check className="size-4 text-emerald-500" />
-                  <span>Custom Data Retention & Dedicated PostgreSQL instance</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Check className="size-4 text-emerald-500" />
-                  <span>Custom Biometric Attendance Hardware Integration</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Check className="size-4 text-emerald-500" />
-                  <span>Dedicated Customer Success Manager & 24/7 SLA</span>
-                </div>
-              </CardContent>
-              <CardFooter>
-                <Button
-                  className="w-full gap-2 shadow-sm"
-                  onClick={() => toast.info("Our enterprise sales team will contact you shortly!")}
-                >
-                  Contact Enterprise Sales
-                  <ArrowRight className="size-4" />
-                </Button>
-              </CardFooter>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="flex size-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
-                  <ShieldCheck className="size-5" />
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-foreground">Bank-Grade 256-Bit Encryption</div>
-                  <div className="text-xs text-muted-foreground">
-                    All payment credentials are tokenized and securely handled via Clerk and Stripe.
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {faqs.map((faq, i) => (
+              <Card key={i} className="p-5">
+                <h4 className="font-semibold text-sm text-foreground mb-1.5">
+                  {faq.question}
+                </h4>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {faq.answer}
+                </p>
+              </Card>
+            ))}
           </div>
         </div>
       </div>

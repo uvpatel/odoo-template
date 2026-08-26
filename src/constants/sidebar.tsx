@@ -1,163 +1,202 @@
-import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon } from "lucide-react"
+import React from "react"
+import {
+  Building2,
+  Clock,
+  Calendar,
+  Users,
+  CreditCard,
+  Settings2,
+  CheckSquare,
+  LayoutDashboard,
+  CalendarCheck2,
+  Shield,
+  Layers,
+  Sparkles,
+  Plane,
+} from "lucide-react"
 import { ModeToggle } from "@/components/modetoggle"
 
 export const data = {
   teams: [
     {
-      name: "Acme Inc",
-      logo: (
-        <GalleryVerticalEndIcon
-        />
-      ),
+      name: "Dayflow Inc",
+      logo: <Building2 className="size-4" />,
       plan: "Enterprise",
     },
     {
-      name: "Acme Corp.",
-      logo: (
-        <AudioLinesIcon
-        />
-      ),
+      name: "Dayflow Corp.",
+      logo: <Layers className="size-4" />,
       plan: "Startup",
     },
     {
-      name: "Evil Corp.",
-      logo: (
-        <TerminalIcon
-        />
-      ),
+      name: "Dayflow Lite",
+      logo: <Sparkles className="size-4" />,
       plan: "Free",
     },
     {
-      name: "theme",
-      logo: (
-        <ModeToggle />
-      ),
-      plan: ""
-    }
+      name: "Theme",
+      logo: <ModeToggle />,
+      plan: "",
+    },
   ],
   navMain: [
     {
-      title: "Playground",
-      url: "#",
-      icon: (
-        <TerminalSquareIcon
-        />
-      ),
+      title: "Dashboard",
+      url: "/dashboard",
+      icon: <LayoutDashboard className="size-4" />,
       isActive: true,
       items: [
         {
-          title: "History",
-          url: "#",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
+          title: "Overview",
+          url: "/dashboard",
         },
       ],
     },
     {
-      title: "Models",
-      url: "#",
-      icon: (
-        <BotIcon
-        />
-      ),
+      title: "Attendance",
+      url: "/attendance",
+      icon: <Clock className="size-4" />,
       items: [
         {
-          title: "Genesis",
-          url: "#",
+          title: "Attendance Logs",
+          url: "/attendance",
         },
         {
-          title: "Explorer",
-          url: "#",
+          title: "Daily Attendance",
+          url: "/attendance/daily",
         },
         {
-          title: "Quantum",
-          url: "#",
+          title: "Weekly Timesheet",
+          url: "/attendance/weekly",
+        },
+        {
+          title: "Regularization",
+          url: "/attendance/regulize",
         },
       ],
     },
     {
-      title: "Documentation",
-      url: "#",
-      icon: (
-        <BookOpenIcon
-        />
-      ),
+      title: "Time Off",
+      url: "/time-off",
+      icon: <Plane className="size-4" />,
       items: [
         {
-          title: "Introduction",
-          url: "#",
+          title: "Leave History",
+          url: "/time-off",
         },
         {
-          title: "Get Started",
-          url: "#",
+          title: "Apply for Leave",
+          url: "/time-off/apply",
         },
         {
-          title: "Tutorials",
-          url: "#",
+          title: "Leave Balances",
+          url: "/time-off/balance",
+        },
+      ],
+    },
+    {
+      title: "Approvals",
+      url: "/approvels/leave",
+      icon: <CheckSquare className="size-4" />,
+      items: [
+        {
+          title: "Leave Approvals",
+          url: "/approvels/leave",
+        },
+      ],
+    },
+    {
+      title: "People",
+      url: "/people",
+      icon: <Users className="size-4" />,
+      items: [
+        {
+          title: "Employee Directory",
+          url: "/people",
         },
         {
-          title: "Changelog",
-          url: "#",
+          title: "Onboarding",
+          url: "/people/onboarding",
+        },
+        {
+          title: "My Profile",
+          url: "/people/profile",
+        },
+        {
+          title: "Directory Settings",
+          url: "/people/settings",
+        },
+      ],
+    },
+    {
+      title: "Organization",
+      url: "/organization",
+      icon: <Building2 className="size-4" />,
+      items: [
+        {
+          title: "Teams & Units",
+          url: "/organization",
+        },
+        {
+          title: "Departments",
+          url: "/organization/departments",
+        },
+        {
+          title: "Roles & Permissions",
+          url: "/roles",
+        },
+        {
+          title: "Holiday Calendar",
+          url: "/holidays",
+        },
+      ],
+    },
+    {
+      title: "Payroll",
+      url: "/payroll",
+      icon: <CreditCard className="size-4" />,
+      items: [
+        {
+          title: "Payslip Registry",
+          url: "/payroll",
+        },
+        {
+          title: "Salary Structures",
+          url: "/payroll/structured",
         },
       ],
     },
     {
       title: "Settings",
-      url: "#",
-      icon: (
-        <Settings2Icon
-        />
-      ),
+      url: "/settings",
+      icon: <Settings2 className="size-4" />,
       items: [
         {
-          title: "General",
-          url: "#",
+          title: "Organization Policies",
+          url: "/settings",
         },
         {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
+          title: "Billing & Plans",
+          url: "/settings/billing",
         },
       ],
     },
   ],
   projects: [
     {
-      name: "Design Engineering",
-      url: "#",
-      icon: (
-        <FrameIcon
-        />
-      ),
+      name: "Holiday Calendar",
+      url: "/holidays",
+      icon: <CalendarCheck2 className="size-4" />,
     },
     {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: (
-        <PieChartIcon
-        />
-      ),
+      name: "Role Access Control",
+      url: "/roles",
+      icon: <Shield className="size-4" />,
     },
     {
-      name: "Travel",
-      url: "#",
-      icon: (
-        <MapIcon
-        />
-      ),
+      name: "Subscription & Plans",
+      url: "/settings/billing",
+      icon: <CreditCard className="size-4" />,
     },
   ],
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import {
   CheckCircle2,
   XCircle,
@@ -15,7 +15,8 @@ import {
   ChevronRight,
   User,
 } from "lucide-react";
-import { toast } from "sonner";
+import { SiteHeader } from "@/components/site-header";
+import { useLeaveStore } from "@/stores/use-leave-store";
 
 import {
   Card,
@@ -43,115 +44,26 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-interface LeaveRequest {
-  id: number;
-  employeeId: number;
-  leaveType: string;
-  startDate: string;
-  endDate: string;
-  reason?: string | null;
-  status: string;
-  createdAt?: string;
-}
-
-interface Employee {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
 export default function LeaveApprovalsPage() {
-  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
-  const [employees, setEmployees] = useState<Record<number, Employee>>({});
-  const [loading, setLoading] = useState(true);
-  const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
+  const leaveRequests = useLeaveStore((state) => state.leaveRequests);
+  const employees = useLeaveStore((state) => state.employees);
+  const loading = useLeaveStore((state) => state.loading);
+  const actionLoadingId = useLeaveStore((state) => state.actionLoadingId);
+  const searchQuery = useLeaveStore((state) => state.searchQuery);
+  const statusFilter = useLeaveStore((state) => state.statusFilter);
+  const page = useLeaveStore((state) => state.page);
+  const limit = useLeaveStore((state) => state.limit);
 
-  // Filters
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("pending");
-  const [page, setPage] = useState(1);
-  const limit = 10;
-
-  // Fetch Leave Requests & Employees
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const [leaveRes, empRes] = await Promise.all([
-        fetch("/api/v1/leave-requests?limit=50"),
-        fetch("/api/v1/employees?limit=50"),
-      ]);
-
-      if (leaveRes.ok) {
-        const leaveJson = await leaveRes.json();
-        if (leaveJson.success && Array.isArray(leaveJson.data)) {
-          setLeaveRequests(leaveJson.data);
-        }
-      }
-
-      if (empRes.ok) {
-        const empJson = await empRes.json();
-        if (empJson.success && Array.isArray(empJson.data)) {
-          const empMap: Record<number, Employee> = {};
-          empJson.data.forEach((e: Employee) => {
-            empMap[e.id] = e;
-          });
-          setEmployees(empMap);
-        }
-      }
-    } catch (err) {
-      console.error("Failed to load leave approvals:", err);
-      toast.error("Failed to fetch leave requests");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const setSearchQuery = useLeaveStore((state) => state.setSearchQuery);
+  const setStatusFilter = useLeaveStore((state) => state.setStatusFilter);
+  const setPage = useLeaveStore((state) => state.setPage);
+  const fetchLeaveData = useLeaveStore((state) => state.fetchLeaveData);
+  const approveLeave = useLeaveStore((state) => state.approveLeave);
+  const rejectLeave = useLeaveStore((state) => state.rejectLeave);
 
   useEffect(() => {
-    fetchData();
-  }, []);
-
-  // Approve Request
-  const handleApprove = async (id: number) => {
-    try {
-      setActionLoadingId(id);
-      const res = await fetch(`/api/v1/leave-requests/${id}/approve`, {
-        method: "POST",
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success(`Leave request #${id} approved successfully!`);
-        fetchData();
-      } else {
-        toast.error(data.error || "Failed to approve leave request");
-      }
-    } catch (err) {
-      toast.error("An error occurred while approving");
-    } finally {
-      setActionLoadingId(null);
-    }
-  };
-
-  // Reject Request
-  const handleReject = async (id: number) => {
-    try {
-      setActionLoadingId(id);
-      const res = await fetch(`/api/v1/leave-requests/${id}/reject`, {
-        method: "POST",
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success(`Leave request #${id} rejected`);
-        fetchData();
-      } else {
-        toast.error(data.error || "Failed to reject leave request");
-      }
-    } catch (err) {
-      toast.error("An error occurred while rejecting");
-    } finally {
-      setActionLoadingId(null);
-    }
-  };
+    fetchLeaveData();
+  }, [fetchLeaveData]);
 
   // Filtered & Paginated records
   const filteredRequests = useMemo(() => {
@@ -178,149 +90,187 @@ export default function LeaveApprovalsPage() {
   }, [filteredRequests, page, limit]);
 
   // Counts
-  const pendingCount = leaveRequests.filter((r) => r.status?.toLowerCase() === "pending").length;
-  const approvedCount = leaveRequests.filter((r) => r.status?.toLowerCase() === "approved").length;
-  const rejectedCount = leaveRequests.filter((r) => r.status?.toLowerCase() === "rejected").length;
+  const pendingCount = leaveRequests.filter((r) => r.status.toLowerCase() === "pending").length;
+  const approvedCount = leaveRequests.filter((r) => r.status.toLowerCase() === "approved").length;
+  const rejectedCount = leaveRequests.filter((r) => r.status.toLowerCase() === "rejected").length;
+
+  const calculateDays = (start: string, end: string) => {
+    try {
+      const s = new Date(start);
+      const e = new Date(end);
+      const diffTime = Math.abs(e.getTime() - s.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      return isNaN(diffDays) ? 1 : diffDays;
+    } catch {
+      return 1;
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status.toLowerCase()) {
+      case "approved":
+        return (
+          <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 gap-1 font-medium">
+            <CheckCircle2 className="size-3" /> Approved
+          </Badge>
+        );
+      case "rejected":
+        return (
+          <Badge variant="outline" className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 gap-1 font-medium">
+            <XCircle className="size-3" /> Rejected
+          </Badge>
+        );
+      default:
+        return (
+          <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 gap-1 font-medium">
+            <Clock className="size-3" /> Pending Review
+          </Badge>
+        );
+    }
+  };
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
-      {/* Header */}
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-            <FileCheck2 className="size-7 text-primary" />
-            Leave Approvals
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Review and process employee leave requests and time-off applications.
-          </p>
-        </div>
+    <div className="flex flex-1 flex-col min-h-screen bg-background">
+      <SiteHeader title="Leave Approvals" />
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={fetchData}
-          disabled={loading}
-          className="gap-1.5 w-fit"
-        >
-          <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
-      </div>
-
-      {/* Summary Metrics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-amber-500/20 bg-amber-500/5">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
-              <span>Pending Review</span>
-              <Clock className="size-4 text-amber-500" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold text-amber-600 dark:text-amber-400">
-              {pendingCount}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Requires manager action
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
-              <span>Approved</span>
-              <CheckCircle2 className="size-4 text-emerald-500" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold">{approvedCount}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-emerald-600 font-medium">
-            Authorized time-off
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
-              <span>Rejected</span>
-              <XCircle className="size-4 text-rose-500" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold">{rejectedCount}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Declined requests
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
-              <span>Total Requests</span>
-              <Calendar className="size-4 text-primary" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold">{leaveRequests.length}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            All time applications
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Requests Table Card */}
-      <Card>
-        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
+        {/* Page Header */}
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <CardTitle className="text-lg font-semibold">Approval Requests</CardTitle>
-            <CardDescription>
-              Click approve or reject to update employee leave status in real time.
-            </CardDescription>
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+              <FileCheck2 className="size-7 text-primary" />
+              Leave Approvals & Authorizations
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Review, approve, or reject team leave requests and time-off balances.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-full sm:w-60">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchLeaveData}
+            disabled={loading}
+            className="gap-1.5 w-fit"
+          >
+            <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </div>
+
+        {/* Summary Metrics */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card className="border-amber-500/20 bg-amber-500/5">
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center justify-between">
+                <span>Pending Review</span>
+                <Clock className="size-4 text-amber-500" />
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold text-amber-600 dark:text-amber-400">
+                {pendingCount}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              Requires manager action
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center justify-between">
+                <span>Approved</span>
+                <CheckCircle2 className="size-4 text-emerald-500" />
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold">{approvedCount}</CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-emerald-600 font-medium">
+              Authorized time-off
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center justify-between">
+                <span>Rejected</span>
+                <XCircle className="size-4 text-rose-500" />
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold">{rejectedCount}</CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              Declined requests
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center justify-between">
+                <span>Total Requests</span>
+                <Calendar className="size-4 text-primary" />
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold">{leaveRequests.length}</CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              All time request history
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Filter Controls */}
+        <Card className="p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 max-w-md">
               <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
               <Input
-                placeholder="Search employee or type..."
+                placeholder="Search employee, leave type or reason..."
+                className="pl-9 h-9"
                 value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPage(1);
-                }}
-                className="pl-8"
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
 
-            <Select
-              value={statusFilter}
-              onValueChange={(val) => {
-                if (val) {
-                  setStatusFilter(val);
-                  setPage(1);
-                }
-              }}
-            >
-              <SelectTrigger className="w-[140px]">
-                <Filter className="size-3.5 mr-1.5 text-muted-foreground" />
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Requests</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+              <Filter className="size-4 text-muted-foreground hidden sm:block" />
+              <Select
+                value={statusFilter}
+                onValueChange={(val) => {
+                  if (val) setStatusFilter(val);
+                }}
+              >
+                <SelectTrigger className="w-[160px] h-9">
+                  <SelectValue placeholder="Status Filter" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Requests</SelectItem>
+                  <SelectItem value="pending">Pending Only</SelectItem>
+                  <SelectItem value="approved">Approved</SelectItem>
+                  <SelectItem value="rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-        </CardHeader>
+        </Card>
 
-        <CardContent>
-          <div className="overflow-hidden rounded-lg border">
+        {/* Table of Leave Requests */}
+        <Card>
+          <CardHeader className="px-6 py-4 border-b">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Leave Applications</CardTitle>
+                <CardDescription className="text-xs">
+                  Showing {paginatedRequests.length} of {filteredRequests.length} results
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0 overflow-x-auto">
             <Table>
-              <TableHeader className="bg-muted/50">
-                <TableRow>
-                  <TableHead className="w-[90px]">ID</TableHead>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-[80px]">Req #</TableHead>
                   <TableHead>Employee</TableHead>
-                  <TableHead>Leave Type</TableHead>
-                  <TableHead>Dates</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Duration / Dates</TableHead>
+                  <TableHead>Days</TableHead>
                   <TableHead>Reason</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -329,63 +279,80 @@ export default function LeaveApprovalsPage() {
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
-                      <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-primary" />
-                      Loading leave requests...
+                    <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <RefreshCw className="size-5 animate-spin text-primary" />
+                        <span>Loading leave requests...</span>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ) : paginatedRequests.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
-                      No leave requests found matching the criteria.
+                    <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
+                      <div className="flex flex-col items-center justify-center gap-1">
+                        <AlertCircle className="size-6 text-muted-foreground" />
+                        <span className="text-sm font-medium">No leave requests found</span>
+                        <span className="text-xs">Try adjusting your filters or search terms.</span>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ) : (
                   paginatedRequests.map((req) => {
                     const emp = employees[req.employeeId];
-                    const empName = emp ? `${emp.firstName} ${emp.lastName}` : `Employee #${req.employeeId}`;
-                    const isPending = req.status?.toLowerCase() === "pending";
-                    const isApproved = req.status?.toLowerCase() === "approved";
+                    const days = calculateDays(req.startDate, req.endDate);
+                    const isPending = req.status.toLowerCase() === "pending";
+                    const isActioning = actionLoadingId === req.id;
 
                     return (
-                      <TableRow key={req.id} className="hover:bg-muted/30">
-                        <TableCell className="font-mono text-xs text-muted-foreground">
+                      <TableRow key={req.id}>
+                        <TableCell className="font-mono text-xs font-semibold">
                           #{req.id}
                         </TableCell>
                         <TableCell>
-                          <div className="flex flex-col">
-                            <span className="font-medium text-foreground">{empName}</span>
-                            {emp && <span className="text-xs text-muted-foreground">{emp.email}</span>}
+                          <div className="flex items-center gap-2">
+                            <div className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                              {emp?.firstName ? emp.firstName[0] : <User className="size-3.5" />}
+                            </div>
+                            <div>
+                              <div className="font-medium text-xs">
+                                {emp ? `${emp.firstName} ${emp.lastName}` : `Employee #${req.employeeId}`}
+                              </div>
+                              <div className="text-[11px] text-muted-foreground">
+                                {emp?.email || "No email on record"}
+                              </div>
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="capitalize">
+                          <Badge variant="secondary" className="capitalize text-xs font-normal">
                             {req.leaveType}
                           </Badge>
                         </TableCell>
-                        <TableCell className="tabular-nums text-sm">
-                          {new Date(req.startDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })} -{" "}
-                          {new Date(req.endDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                        </TableCell>
-                        <TableCell className="max-w-[200px] truncate text-sm text-muted-foreground">
-                          {req.reason || "No reason provided"}
+                        <TableCell className="text-xs">
+                          <div className="font-medium">
+                            {new Date(req.startDate).toLocaleDateString()}
+                          </div>
+                          <div className="text-[11px] text-muted-foreground">
+                            to {new Date(req.endDate).toLocaleDateString()}
+                          </div>
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant={isPending ? "secondary" : isApproved ? "default" : "destructive"}
-                            className="capitalize"
-                          >
-                            {req.status}
-                          </Badge>
+                          <span className="font-semibold text-xs">{days}</span>
+                          <span className="text-muted-foreground text-[11px] ml-1">day{days > 1 ? "s" : ""}</span>
                         </TableCell>
+                        <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
+                          {req.reason || "—"}
+                        </TableCell>
+                        <TableCell>{getStatusBadge(req.status)}</TableCell>
                         <TableCell className="text-right">
                           {isPending ? (
                             <div className="flex items-center justify-end gap-1.5">
                               <Button
                                 size="sm"
-                                disabled={actionLoadingId === req.id}
-                                className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
-                                onClick={() => handleApprove(req.id)}
+                                variant="default"
+                                className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1 px-2.5"
+                                disabled={isActioning}
+                                onClick={() => approveLeave(req.id)}
                               >
                                 <CheckCircle2 className="size-3.5" />
                                 Approve
@@ -393,16 +360,16 @@ export default function LeaveApprovalsPage() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                disabled={actionLoadingId === req.id}
-                                className="h-7 text-xs text-rose-600 hover:bg-rose-50 border-rose-200 gap-1"
-                                onClick={() => handleReject(req.id)}
+                                className="h-7 text-xs text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 border-rose-200 dark:border-rose-900 gap-1 px-2.5"
+                                disabled={isActioning}
+                                onClick={() => rejectLeave(req.id)}
                               >
                                 <XCircle className="size-3.5" />
                                 Reject
                               </Button>
                             </div>
                           ) : (
-                            <span className="text-xs text-muted-foreground">Processed</span>
+                            <span className="text-xs text-muted-foreground">Completed</span>
                           )}
                         </TableCell>
                       </TableRow>
@@ -411,40 +378,40 @@ export default function LeaveApprovalsPage() {
                 )}
               </TableBody>
             </Table>
-          </div>
+          </CardContent>
 
-          {/* Pagination */}
-          <div className="flex items-center justify-between pt-4">
-            <div className="text-xs text-muted-foreground">
-              Showing {filteredRequests.length > 0 ? (page - 1) * limit + 1 : 0} to{" "}
-              {Math.min(page * limit, filteredRequests.length)} of {filteredRequests.length} requests
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-              >
-                <ChevronLeft className="size-4" />
-                Previous
-              </Button>
-              <span className="text-xs font-medium px-2">
+          {/* Pagination Footer */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-6 py-3 border-t">
+              <p className="text-xs text-muted-foreground">
                 Page {page} of {totalPages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-              >
-                Next
-                <ChevronRight className="size-4" />
-              </Button>
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage(page - 1)}
+                  className="h-8 gap-1 text-xs"
+                >
+                  <ChevronLeft className="size-3.5" />
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage(page + 1)}
+                  className="h-8 gap-1 text-xs"
+                >
+                  Next
+                  <ChevronRight className="size-3.5" />
+                </Button>
+              </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

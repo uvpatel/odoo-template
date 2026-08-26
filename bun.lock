@@ -33,6 +33,7 @@
         "three": "^0.185.1",
         "three-globe": "^2.45.2",
         "zod": "^4.4.3",
+        "zustand": "^5.0.15",
       },
       "devDependencies": {
         "@tailwindcss/postcss": "^4",

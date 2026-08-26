@@ -1,64 +1,93 @@
- "use client";                                                                                   
-                                                                                                    
-import { SiteHeader } from "@/components/main/site-header";
-    import React, { useEffect, useState } from "react";                                             
-                                                                                                    
-    interface AttendanceRecord {                                                                    
-      id: number;                                                                                   
-      userId: string;                                                                               
-      date: string;                                                                                 
-      checkInTime?: string | null;                                                                  
-      checkOutTime?: string | null;                                                                 
-      status: string;                                                                               
-    }                                                                                               
-                                                                                                    
-    export default function HolidayPage() {                                                      
-      const [attendances, setAttendances] = useState<AttendanceRecord[]>([]);                       
-      const [loading, setLoading] = useState(true);                                                 
-      const [error, setError] = useState<string | null>(null);                                      
-                                                                                                    
-      useEffect(() => {                                                                             
-        const fetchData = async () => {                                                             
-          try {                                                                                     
-            setLoading(true);                                                                       
-            // Correct endpoint: /api/v1/attendence (or /api/v1/attendance)                         
-            const response = await fetch("/api/v1/attendence");                                     
-            if (!response.ok) {                                                                     
-              throw new Error(`HTTP error! status: ${response.status}`);                            
-            }                                                                                       
-            const result = await response.json();                                                   
-            if (result.success) {                                                                   
-              setAttendances(result.data || []);                                                    
-            } else {                                                                                
-              setError(result.error || "Failed to fetch attendance");                               
-            }                                                                                       
-          } catch (err) {                                                                           
-            console.error("Error fetching data:", err);                                             
-            setError(err instanceof Error ? err.message : "An error occurred");                     
-          } finally {                                                                               
-            setLoading(false);                                                                      
-          }                                                                                         
-        };                                                                                          
-                                                                                                    
-        fetchData();                                                                                
-      }, []);                                                                                       
-  
-      return (
-        <div className="p-6">
-          <SiteHeader />
-          <h1 className="text-2xl font-bold mb-4">Holiday Page</h1>
-          {loading && <p>Loading holidays...</p>}
-          {error && <p className="text-red-500">Error: {error}</p>}
-          {!loading && !error && (
-            <ul className="space-y-2">
-              {attendances.map((item) => (
-                <li key={item.id} className="p-3 border rounded">
-                  User: {item.userId} | Date: {new Date(item.date).toLocaleDateString()} | Status:  
-  {item.status}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      );
+"use client";
+
+import React, { useEffect } from "react";
+import { SiteHeader } from "@/components/site-header";
+import { useOrganizationStore, Holiday } from "@/stores/use-organization-store";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Calendar, RefreshCw, Sparkles, Building2, PartyPopper } from "lucide-react";
+
+export default function HolidayPage() {
+  const holidays = useOrganizationStore((state) => state.holidays);
+  const loading = useOrganizationStore((state) => state.loading);
+  const fetchHolidays = useOrganizationStore((state) => state.fetchHolidays);
+
+  useEffect(() => {
+    fetchHolidays();
+  }, [fetchHolidays]);
+
+  const getHolidayBadge = (type: string) => {
+    switch (type) {
+      case "national":
+        return <Badge className="bg-primary text-primary-foreground text-xs">National Holiday</Badge>;
+      case "public":
+        return <Badge variant="secondary" className="text-xs">Public Holiday</Badge>;
+      default:
+        return <Badge variant="outline" className="text-xs">Optional Holiday</Badge>;
     }
+  };
+
+  return (
+    <div className="flex flex-1 flex-col min-h-screen bg-background">
+      <SiteHeader title="Holiday Calendar" />
+
+      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+        {/* Header */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+              <PartyPopper className="size-7 text-primary" />
+              Company Holidays & Observances
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Official company public holidays, national breaks, and regional observances for 2026.
+            </p>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchHolidays}
+            disabled={loading}
+            className="gap-1.5 w-fit"
+          >
+            <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </div>
+
+        {/* Holiday Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {holidays.map((holiday) => {
+            const dateObj = new Date(holiday.date);
+            const formattedDate = dateObj.toLocaleDateString(undefined, {
+              weekday: "long",
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            });
+
+            return (
+              <Card key={holiday.id} className="p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-lg">{holiday.name}</CardTitle>
+                    {getHolidayBadge(holiday.type)}
+                  </div>
+                  <CardDescription className="text-xs flex items-center gap-1.5 text-primary font-medium">
+                    <Calendar className="size-3.5" />
+                    {formattedDate}
+                  </CardDescription>
+                  <p className="text-xs text-muted-foreground pt-1">
+                    {holiday.description || "Official day off for all global office branches."}
+                  </p>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Avatar,
@@ -32,23 +31,11 @@ import {
   LogOutIcon,
   Loader2Icon,
 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
 import { ModeToggle } from "./modetoggle";
-
-function getInitials(name?: string | null, email?: string | null): string {
-  if (name && name.trim()) {
-    const parts = name.trim().split(/\s+/);
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase();
-  }
-  if (email && email.trim()) {
-    return email.slice(0, 2).toUpperCase();
-  }
-  return "U";
-}
+import { useAuthStore } from "@/stores/use-auth-store";
+import { authClient } from "@/lib/auth-client";
+import { data } from "@/constants/sidebar";
 
 export function NavUser({
   user: initialUser,
@@ -61,36 +48,25 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar();
   const router = useRouter();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const { data: session } = authClient.useSession();
+  const storeUser = useAuthStore((state) => state.user);
+  const isLoggingOut = useAuthStore((state) => state.isLoggingOut);
+  const logout = useAuthStore((state) => state.logout);
+  const getInitials = useAuthStore((state) => state.getInitials);
 
-  const user = session?.user || initialUser;
-
+  const user = storeUser || initialUser;
   const displayName = user?.name || user?.email?.split("@")[0] || "User";
   const displayEmail = user?.email || "";
   const displayAvatar = (user as { image?: string })?.image || initialUser?.avatar || "";
-  const initials = getInitials(user?.name, user?.email);
+  const initials = getInitials();
+  const { data, isPending, error } = authClient.useSession();
+  
 
   const handleSignOut = async () => {
-    if (isLoggingOut) return;
-    setIsLoggingOut(true);
-    try {
-      await authClient.signOut({
-        fetchOptions: {
-          onSuccess: () => {
-            router.replace("/sign-in");
-            router.refresh();
-          },
-        },
-      });
-    } catch (error) {
-      console.error("Sign out error:", error);
+    await logout(() => {
       router.replace("/sign-in");
       router.refresh();
-    } finally {
-      setIsLoggingOut(false);
-    }
+    });
   };
 
   return (
@@ -102,14 +78,18 @@ export function NavUser({
               <SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />
             }
           >
-            <Avatar>
-              <AvatarImage src={displayAvatar} alt={displayName} />
-              <AvatarFallback>{initials}</AvatarFallback>
+            <Avatar className="size-8">
+              <AvatarImage src={data?.user?.image ?? " "} alt={displayName} />
+              <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
+                {initials}
+              </AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{displayName}</span>
+              <span className="truncate font-medium">{data?.user?.name}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {displayEmail}
+                {data?.user?.email
+                
+                }
               </span>
             </div>
             <ChevronsUpDownIcon className="ml-auto size-4" />
@@ -123,14 +103,17 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                  <Avatar>
-                    <AvatarImage src={displayAvatar} alt={displayName} />
-                    <AvatarFallback>{initials}</AvatarFallback>
+                  <Avatar className="size-8">
+                    <AvatarImage src={data?.user.image ?? " "} alt={displayName} />
+                    <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
+                      {initials}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{displayName}</span>
+                    <span className="truncate font-medium">{data?.user?.name
+                      }</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      {displayEmail}
+                      {data?.user.email}
                     </span>
                   </div>
                 </div>
@@ -138,13 +121,13 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <SparklesIcon />
+              <DropdownMenuItem onClick={() => router.push("/settings/billing")}>
+                <SparklesIcon className="size-4 text-primary" />
                 Upgrade to Pro
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-                <DropdownMenuGroup>
+            <DropdownMenuGroup>
               <DropdownMenuItem>
                 <ModeToggle />
                 Theme
@@ -152,19 +135,17 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheckIcon />
-                Account
+              <DropdownMenuItem onClick={() => router.push("/people/profile")}>
+                <BadgeCheckIcon className="size-4" />
+                Account Profile
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <CreditCardIcon />
-                <Link href="/billing">Billing</Link>
+              <DropdownMenuItem onClick={() => router.push("/settings/billing")}>
+                <CreditCardIcon className="size-4" />
+                Billing
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                
-
-                <BellIcon />
-                <Link href="/notifications">Notifications</Link>
+              <DropdownMenuItem onClick={() => router.push("/settings")}>
+                <BellIcon className="size-4" />
+                Notifications
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
@@ -174,9 +155,9 @@ export function NavUser({
               className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
             >
               {isLoggingOut ? (
-                <Loader2Icon className="animate-spin" />
+                <Loader2Icon className="size-4 animate-spin" />
               ) : (
-                <LogOutIcon />
+                <LogOutIcon className="size-4" />
               )}
               {isLoggingOut ? "Signing out..." : "Sign Out"}
             </DropdownMenuItem>
@@ -186,4 +167,3 @@ export function NavUser({
     </SidebarMenu>
   );
 }
-

@@ -18,7 +18,8 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import { toast } from "sonner";
+import { SiteHeader } from "@/components/site-header";
+import { useAttendanceStore } from "@/stores/use-attendance-store";
 
 import {
   Card,
@@ -57,606 +58,473 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 
-interface AttendanceRecord {
-  id: number;
-  userId: string;
-  date: string;
-  checkInTime?: string | null;
-  checkOutTime?: string | null;
-  status: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-interface Employee {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
 export default function AttendancePage() {
-  const [attendances, setAttendances] = useState<AttendanceRecord[]>([]);
-  const [employees, setEmployees] = useState<Record<string, Employee>>({});
-  const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
+  const attendances = useAttendanceStore((state) => state.attendances);
+  const employees = useAttendanceStore((state) => state.employees);
+  const loading = useAttendanceStore((state) => state.loading);
+  const actionLoading = useAttendanceStore((state) => state.actionLoading);
+  const userCheckIn = useAttendanceStore((state) => state.userCheckIn);
+  const isCheckedIn = useAttendanceStore((state) => state.isCheckedIn);
+  const searchQuery = useAttendanceStore((state) => state.searchQuery);
+  const statusFilter = useAttendanceStore((state) => state.statusFilter);
+  const page = useAttendanceStore((state) => state.page);
+  const limit = useAttendanceStore((state) => state.limit);
+  const isDrawerOpen = useAttendanceStore((state) => state.isDrawerOpen);
+  const formData = useAttendanceStore((state) => state.formData);
+
+  const setSearchQuery = useAttendanceStore((state) => state.setSearchQuery);
+  const setStatusFilter = useAttendanceStore((state) => state.setStatusFilter);
+  const setPage = useAttendanceStore((state) => state.setPage);
+  const setDrawerOpen = useAttendanceStore((state) => state.setDrawerOpen);
+  const setFormData = useAttendanceStore((state) => state.setFormData);
+  const fetchAttendances = useAttendanceStore((state) => state.fetchAttendances);
+  const checkIn = useAttendanceStore((state) => state.checkIn);
+  const checkOut = useAttendanceStore((state) => state.checkOut);
+  const createManualEntry = useAttendanceStore((state) => state.createManualEntry);
+
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
 
-  // Filters & Search
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [page, setPage] = useState(1);
-  const limit = 10;
-
-  // Active user check-in state (user "1" as current session default)
-  const currentUserId = "1";
-  const [userCheckIn, setUserCheckIn] = useState<AttendanceRecord | null>(null);
-
-  // Manual entry modal form state
-  const [manualUserId, setManualUserId] = useState("1");
-  const [manualDate, setManualDate] = useState(new Date().toISOString().split("T")[0]);
-  const [manualCheckIn, setManualCheckIn] = useState("09:00");
-  const [manualCheckOut, setManualCheckOut] = useState("18:00");
-  const [manualStatus, setManualStatus] = useState("present");
-  const [isManualOpen, setIsManualOpen] = useState(false);
-
-  // Real-time clock update
   useEffect(() => {
     setCurrentTime(new Date());
-    const interval = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Fetch Attendance & Employees
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const [attRes, empRes, checkInRes] = await Promise.all([
-        fetch(`/api/v1/attendence?limit=50`),
-        fetch(`/api/v1/employees?limit=50`),
-        fetch(`/api/v1/attendence/check-in?userId=${currentUserId}`),
-      ]);
-
-      if (attRes.ok) {
-        const attJson = await attRes.json();
-        if (attJson.success) {
-          setAttendances(attJson.data || []);
-        }
-      }
-
-      if (empRes.ok) {
-        const empJson = await empRes.json();
-        if (empJson.success && Array.isArray(empJson.data)) {
-          const empMap: Record<string, Employee> = {};
-          empJson.data.forEach((emp: Employee) => {
-            empMap[emp.id.toString()] = emp;
-          });
-          setEmployees(empMap);
-        }
-      }
-
-      if (checkInRes.ok) {
-        const checkInJson = await checkInRes.json();
-        if (checkInJson.success) {
-          setUserCheckIn(checkInJson.data);
-        }
-      }
-    } catch (error) {
-      console.error("Failed to load attendance:", error);
-      toast.error("Failed to fetch attendance records");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  // Handle Punch In
-  const handleCheckIn = async () => {
-    try {
-      setActionLoading(true);
-      const res = await fetch("/api/v1/attendence/check-in", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: currentUserId }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success("Checked in successfully!");
-        setUserCheckIn(data.data);
-        fetchData();
-      } else {
-        toast.error(data.error || "Failed to check in");
-      }
-    } catch (err) {
-      console.error("Check-in error:", err);
-      toast.error("An error occurred during check-in");
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  // Handle Punch Out
-  const handleCheckOut = async () => {
-    try {
-      setActionLoading(true);
-      const res = await fetch("/api/v1/attendence/check-out", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: currentUserId }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success("Checked out successfully!");
-        setUserCheckIn(data.data);
-        fetchData();
-      } else {
-        toast.error(data.error || "Failed to check out");
-      }
-    } catch (err) {
-      console.error("Check-out error:", err);
-      toast.error("An error occurred during check-out");
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  // Handle Manual Entry
-  const handleManualSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setActionLoading(true);
-      const checkInDateTime = new Date(`${manualDate}T${manualCheckIn}:00`);
-      const checkOutDateTime = manualCheckOut
-        ? new Date(`${manualDate}T${manualCheckOut}:00`)
-        : null;
-
-      const res = await fetch("/api/v1/attendence", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: manualUserId,
-          date: new Date(manualDate),
-          checkInTime: checkInDateTime,
-          checkOutTime: checkOutDateTime,
-          status: manualStatus,
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success("Attendance entry created!");
-        setIsManualOpen(false);
-        fetchData();
-      } else {
-        toast.error(data.error || "Failed to save entry");
-      }
-    } catch (err) {
-      console.error("Manual entry error:", err);
-      toast.error("Failed to submit manual attendance");
-    } finally {
-      setActionLoading(false);
-    }
-  };
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    fetchAttendances();
+    return () => clearInterval(timer);
+  }, [fetchAttendances]);
 
   // Filtered & Paginated records
-  const filteredRecords = useMemo(() => {
+  const filteredAttendances = useMemo(() => {
     return attendances.filter((record) => {
       const emp = employees[record.userId];
       const fullName = emp ? `${emp.firstName} ${emp.lastName}`.toLowerCase() : "";
       const matchesSearch =
+        fullName.includes(searchQuery.toLowerCase()) ||
         record.userId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        fullName.includes(searchQuery.toLowerCase());
+        (record.notes && record.notes.toLowerCase().includes(searchQuery.toLowerCase()));
+
       const matchesStatus =
         statusFilter === "all" ||
-        record.status?.toLowerCase() === statusFilter.toLowerCase();
+        record.status.toLowerCase() === statusFilter.toLowerCase();
+
       return matchesSearch && matchesStatus;
     });
   }, [attendances, employees, searchQuery, statusFilter]);
 
-  const totalPages = Math.ceil(filteredRecords.length / limit) || 1;
-  const paginatedRecords = useMemo(() => {
+  const totalPages = Math.ceil(filteredAttendances.length / limit) || 1;
+  const paginatedAttendances = useMemo(() => {
     const start = (page - 1) * limit;
-    return filteredRecords.slice(start, start + limit);
-  }, [filteredRecords, page, limit]);
+    return filteredAttendances.slice(start, start + limit);
+  }, [filteredAttendances, page, limit]);
 
-  // Summary Metrics
-  const presentCount = attendances.filter(
-    (a) => a.status?.toLowerCase() === "present"
-  ).length;
-  const lateCount = attendances.filter(
-    (a) => a.status?.toLowerCase() === "late"
-  ).length;
-  const leaveCount = attendances.filter(
-    (a) => a.status?.toLowerCase() === "leave" || a.status?.toLowerCase() === "absent"
-  ).length;
+  // Metrics
+  const presentCount = attendances.filter((a) => a.status === "present").length;
+  const lateCount = attendances.filter((a) => a.status === "late").length;
+  const onLeaveCount = attendances.filter((a) => a.status === "on-leave").length;
+  const totalCount = attendances.length;
 
-  const isCheckedIn = Boolean(userCheckIn?.checkInTime && !userCheckIn?.checkOutTime);
+  const handleManualSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    createManualEntry();
+  };
 
-  // Calculate duration helper
-  const calculateDuration = (inTime?: string | null, outTime?: string | null) => {
-    if (!inTime) return "-";
-    const start = new Date(inTime).getTime();
-    const end = outTime ? new Date(outTime).getTime() : new Date().getTime();
-    const diffHours = (end - start) / (1000 * 60 * 60);
-    if (diffHours < 0) return "0h 0m";
-    const hours = Math.floor(diffHours);
-    const minutes = Math.floor((diffHours - hours) * 60);
-    return `${hours}h ${minutes}m`;
+  const getStatusBadge = (status: string) => {
+    switch (status.toLowerCase()) {
+      case "present":
+        return (
+          <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 gap-1 font-medium">
+            <CheckCircle2 className="size-3" /> Present
+          </Badge>
+        );
+      case "late":
+        return (
+          <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 gap-1 font-medium">
+            <Clock3 className="size-3" /> Late Arrival
+          </Badge>
+        );
+      case "on-leave":
+        return (
+          <Badge variant="outline" className="border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 gap-1 font-medium">
+            <UserCheck className="size-3" /> On Leave
+          </Badge>
+        );
+      default:
+        return (
+          <Badge variant="outline" className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 gap-1 font-medium">
+            <AlertCircle className="size-3" /> Absent
+          </Badge>
+        );
+    }
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
-      {/* Top Header */}
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-            <CalendarCheck className="size-7 text-primary" />
-            Attendance Management
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Track daily employee punches, work shifts, punctuality, and attendance logs.
-          </p>
-        </div>
+    <div className="flex flex-1 flex-col min-h-screen bg-background">
+      <SiteHeader title="Attendance Logs" />
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchData}
-            disabled={loading}
-            className="gap-1.5"
-          >
-            <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
+      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
+        {/* Page Header */}
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+              <CalendarCheck className="size-7 text-primary" />
+              Daily Attendance & Shift Records
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Live punch clock records, biometric check-ins, and shift duration summaries.
+            </p>
+          </div>
 
-          <Drawer open={isManualOpen} onOpenChange={setIsManualOpen}>
-            <DrawerTrigger >
-              <Button size="sm" className="gap-1.5">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchAttendances}
+              disabled={loading}
+              className="gap-1.5"
+            >
+              <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+
+            {/* Manual Entry Drawer */}
+            <Drawer open={isDrawerOpen} onOpenChange={setDrawerOpen}>
+              <DrawerTrigger
+                render={
+                  <Button size="sm" className="gap-1.5 shadow-sm" />
+                }
+              >
                 <Plus className="size-4" />
-                Add Record
-              </Button>
-            </DrawerTrigger>
-            <DrawerContent>
-              <form onSubmit={handleManualSubmit}>
-                <DrawerHeader>
-                  <DrawerTitle>Manual Attendance Log</DrawerTitle>
-                  <DrawerDescription>
-                    Record or adjust attendance entry for an employee.
-                  </DrawerDescription>
-                </DrawerHeader>
-                <div className="grid gap-4 p-4 max-w-md mx-auto">
-                  <div className="grid gap-2">
-                    <Label htmlFor="employee">Employee / User ID</Label>
-                    <Input
-                      id="employee"
-                      value={manualUserId}
-                      onChange={(e) => setManualUserId(e.target.value)}
-                      placeholder="e.g. 1"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="date">Date</Label>
-                    <Input
-                      id="date"
-                      type="date"
-                      value={manualDate}
-                      onChange={(e) => setManualDate(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="grid gap-2">
-                      <Label htmlFor="checkIn">Check In Time</Label>
+                Log Manual Punch
+              </DrawerTrigger>
+              <DrawerContent>
+                <div className="mx-auto w-full max-w-md">
+                  <DrawerHeader>
+                    <DrawerTitle>Record Employee Attendance</DrawerTitle>
+                    <DrawerDescription>
+                      Manually add or correct a punch-in and punch-out timestamp.
+                    </DrawerDescription>
+                  </DrawerHeader>
+
+                  <form onSubmit={handleManualSubmit} className="p-4 space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="userId">Employee</Label>
+                      <Select
+                        value={formData.userId}
+                        onValueChange={(val) => {
+                          if (val) setFormData({ userId: val });
+                        }}
+                      >
+                        <SelectTrigger id="userId">
+                          <SelectValue placeholder="Select employee" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.values(employees).map((emp) => (
+                            <SelectItem key={emp.id} value={emp.id.toString()}>
+                              {emp.firstName} {emp.lastName} ({emp.email})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="date">Date</Label>
                       <Input
-                        id="checkIn"
-                        type="time"
-                        value={manualCheckIn}
-                        onChange={(e) => setManualCheckIn(e.target.value)}
+                        id="date"
+                        type="date"
+                        value={formData.date}
+                        onChange={(e) => setFormData({ date: e.target.value })}
                         required
                       />
                     </div>
-                    <div className="grid gap-2">
-                      <Label htmlFor="checkOut">Check Out Time</Label>
-                      <Input
-                        id="checkOut"
-                        type="time"
-                        value={manualCheckOut}
-                        onChange={(e) => setManualCheckOut(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="status">Status</Label>
-                    <Select value={manualStatus} onValueChange={(val) => { if (val) setManualStatus(val); }}>
-                      <SelectTrigger id="status">
-                        <SelectValue placeholder="Select Status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="present">Present</SelectItem>
-                        <SelectItem value="late">Late</SelectItem>
-                        <SelectItem value="half-day">Half Day</SelectItem>
-                        <SelectItem value="absent">Absent</SelectItem>
-                        <SelectItem value="leave">On Leave</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <DrawerFooter className="max-w-md mx-auto w-full">
-                  <Button type="submit" disabled={actionLoading}>
-                    {actionLoading ? "Saving..." : "Save Entry"}
-                  </Button>
-                  <DrawerClose >
-                    <Button variant="outline">Cancel</Button>
-                  </DrawerClose>
-                </DrawerFooter>
-              </form>
-            </DrawerContent>
-          </Drawer>
-        </div>
-      </div>
 
-      {/* Live Punch Clock Widget & Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {/* Punch Clock Card */}
-        <Card className="border-primary/20 bg-linear-to-br from-primary/5 via-card to-card">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
-              <span>Punch Clock</span>
-              <Badge variant={isCheckedIn ? "default" : "outline"} className="gap-1">
-                {isCheckedIn ? (
-                  <>
-                    <span className="size-2 rounded-full bg-green-500 animate-ping" />
-                    Punched In
-                  </>
-                ) : (
-                  "Punched Out"
-                )}
-              </Badge>
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold tabular-nums">
-              {currentTime ? currentTime.toLocaleTimeString() : "--:--:--"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="flex gap-2">
-              {!isCheckedIn ? (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="checkIn">Check In Time</Label>
+                        <Input
+                          id="checkIn"
+                          type="time"
+                          value={formData.checkInTime}
+                          onChange={(e) => setFormData({ checkInTime: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="checkOut">Check Out Time</Label>
+                        <Input
+                          id="checkOut"
+                          type="time"
+                          value={formData.checkOutTime}
+                          onChange={(e) => setFormData({ checkOutTime: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="status">Status</Label>
+                      <Select
+                        value={formData.status}
+                        onValueChange={(val) => {
+                          if (val) setFormData({ status: val });
+                        }}
+                      >
+                        <SelectTrigger id="status">
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="present">Present</SelectItem>
+                          <SelectItem value="late">Late Arrival</SelectItem>
+                          <SelectItem value="on-leave">On Leave</SelectItem>
+                          <SelectItem value="absent">Absent</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <DrawerFooter className="px-0 pt-4">
+                      <Button type="submit" disabled={actionLoading}>
+                        {actionLoading ? "Saving..." : "Save Record"}
+                      </Button>
+                      <DrawerClose
+                        render={
+                          <Button variant="outline" type="button" />
+                        }
+                      >
+                        Cancel
+                      </DrawerClose>
+                    </DrawerFooter>
+                  </form>
+                </div>
+              </DrawerContent>
+            </Drawer>
+          </div>
+        </div>
+
+        {/* Live Punch Status Card */}
+        <Card className="border-primary/20 bg-linear-to-r from-primary/5 via-primary/10 to-transparent">
+          <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="border-primary/40 bg-background text-primary gap-1">
+                  <Sparkles className="size-3" /> Live Punch Clock
+                </Badge>
+                <span className="text-xs text-muted-foreground">
+                  {currentTime ? currentTime.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }) : ""}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
+                  {currentTime ? currentTime.toLocaleTimeString() : "--:--:--"}
+                </span>
+                <span className="text-xs text-muted-foreground">Standard Office Time</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {isCheckedIn
+                  ? `Clocked in at ${userCheckIn?.checkInTime || "Today"}. Ready to clock out when you end shift.`
+                  : "You are currently off duty. Punch in to begin tracking your work hours."}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {isCheckedIn ? (
                 <Button
-                  onClick={handleCheckIn}
+                  size="lg"
+                  variant="outline"
+                  onClick={() => checkOut()}
                   disabled={actionLoading}
-                  className="w-full gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                  className="gap-2 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 font-semibold"
                 >
-                  <LogIn className="size-4" />
-                  Check In
+                  <LogOut className="size-4" />
+                  Clock Out Now
                 </Button>
               ) : (
                 <Button
-                  onClick={handleCheckOut}
+                  size="lg"
+                  onClick={() => checkIn()}
                   disabled={actionLoading}
-                  variant="destructive"
-                  className="w-full gap-2 shadow-sm"
+                  className="gap-2 shadow-md font-semibold"
                 >
-                  <LogOut className="size-4" />
-                  Check Out
+                  <LogIn className="size-4" />
+                  Clock In Now
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {isCheckedIn && userCheckIn?.checkInTime
-                ? `Logged in at ${new Date(userCheckIn.checkInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-                : "Record your daily work shift with one click"}
-            </p>
           </CardContent>
         </Card>
 
-        {/* Present Metric */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
-              <span>Present Today</span>
-              <UserCheck className="size-4 text-emerald-500" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold">{presentCount}</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
-              <CheckCircle2 className="size-3.5" />
-              Active on duty
-            </div>
-          </CardContent>
-        </Card>
+        {/* Summary Metrics */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center justify-between">
+                <span>Present Today</span>
+                <CheckCircle2 className="size-4 text-emerald-500" />
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+                {presentCount}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              On-time check-ins
+            </CardContent>
+          </Card>
 
-        {/* Late Arrival Metric */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
-              <span>Late Arrivals</span>
-              <Clock3 className="size-4 text-amber-500" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold">{lateCount}</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="flex items-center gap-1.5 text-xs text-amber-600 font-medium">
-              <AlertCircle className="size-3.5" />
-              After grace time
-            </div>
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center justify-between">
+                <span>Late Arrivals</span>
+                <Clock3 className="size-4 text-amber-500" />
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold text-amber-600 dark:text-amber-400">
+                {lateCount}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              Past grace threshold
+            </CardContent>
+          </Card>
 
-        {/* Absent / Leave Metric */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
-              <span>On Leave / Absent</span>
-              <CalendarCheck className="size-4 text-rose-500" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold">{leaveCount}</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              Approved time off & absences
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center justify-between">
+                <span>On Leave</span>
+                <UserCheck className="size-4 text-blue-500" />
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                {onLeaveCount}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              Approved time-off
+            </CardContent>
+          </Card>
 
-      {/* Attendance Logs Table Card */}
-      <Card>
-        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-lg font-semibold">Attendance Logs</CardTitle>
-            <CardDescription>
-              Real-time synchronization with attendance tracking backend.
-            </CardDescription>
-          </div>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center justify-between">
+                <span>Total Tracked</span>
+                <CalendarCheck className="size-4 text-primary" />
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold">{totalCount}</CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              Recorded shifts
+            </CardContent>
+          </Card>
+        </div>
 
-          {/* Search & Filter Toolbar */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-full sm:w-60">
+        {/* Filter Controls */}
+        <Card className="p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 max-w-md">
               <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
               <Input
-                placeholder="Search user or employee..."
+                placeholder="Search by employee name or notes..."
+                className="pl-9 h-9"
                 value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPage(1);
-                }}
-                className="pl-8"
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
 
-            <Select
-              value={statusFilter}
-              onValueChange={(val:any) => {
-                setStatusFilter(val);
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[130px]">
-                <Filter className="size-3.5 mr-1.5 text-muted-foreground" />
-                <SelectValue placeholder="All Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="present">Present</SelectItem>
-                <SelectItem value="late">Late</SelectItem>
-                <SelectItem value="half-day">Half Day</SelectItem>
-                <SelectItem value="absent">Absent</SelectItem>
-                <SelectItem value="leave">Leave</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+              <Filter className="size-4 text-muted-foreground hidden sm:block" />
+              <Select
+                value={statusFilter}
+                onValueChange={(val) => {
+                  if (val) setStatusFilter(val);
+                }}
+              >
+                <SelectTrigger className="w-[160px] h-9">
+                  <SelectValue placeholder="Status Filter" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="present">Present</SelectItem>
+                  <SelectItem value="late">Late Arrival</SelectItem>
+                  <SelectItem value="on-leave">On Leave</SelectItem>
+                  <SelectItem value="absent">Absent</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-        </CardHeader>
+        </Card>
 
-        <CardContent>
-          <div className="overflow-hidden rounded-lg border">
+        {/* Attendance Table */}
+        <Card>
+          <CardHeader className="px-6 py-4 border-b">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Shift Records</CardTitle>
+                <CardDescription className="text-xs">
+                  Showing {paginatedAttendances.length} of {filteredAttendances.length} shift logs
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0 overflow-x-auto">
             <Table>
-              <TableHeader className="bg-muted/50">
-                <TableRow>
-                  <TableHead className="w-[100px]">Record ID</TableHead>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-[80px]">ID</TableHead>
                   <TableHead>Employee</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Check In</TableHead>
                   <TableHead>Check Out</TableHead>
-                  <TableHead>Work Hours</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Notes</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-32 text-center">
-                      <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                        <RefreshCw className="size-6 animate-spin text-primary" />
-                        <span>Loading attendance records...</span>
+                    <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <RefreshCw className="size-5 animate-spin text-primary" />
+                        <span>Loading shift logs...</span>
                       </div>
                     </TableCell>
                   </TableRow>
-                ) : paginatedRecords.length === 0 ? (
+                ) : paginatedAttendances.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
-                      No attendance records found matching your filters.
+                      <div className="flex flex-col items-center justify-center gap-1">
+                        <AlertCircle className="size-6 text-muted-foreground" />
+                        <span className="text-sm font-medium">No attendance records found</span>
+                        <span className="text-xs">Try clearing filters or log a new shift.</span>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ) : (
-                  paginatedRecords.map((item) => {
-                    const emp = employees[item.userId];
-                    const empName = emp ? `${emp.firstName} ${emp.lastName}` : `User #${item.userId}`;
-                    const statusLower = item.status?.toLowerCase();
-
+                  paginatedAttendances.map((rec) => {
+                    const emp = employees[rec.userId];
                     return (
-                      <TableRow key={item.id} className="hover:bg-muted/40 transition-colors">
+                      <TableRow key={rec.id}>
                         <TableCell className="font-mono text-xs text-muted-foreground">
-                          #{item.id}
+                          #{rec.id}
                         </TableCell>
                         <TableCell>
-                          <div className="flex flex-col">
-                            <span className="font-medium text-foreground">{empName}</span>
-                            {emp && <span className="text-xs text-muted-foreground">{emp.email}</span>}
+                          <div className="flex items-center gap-2">
+                            <div className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                              {emp?.firstName ? emp.firstName[0] : "U"}
+                            </div>
+                            <div>
+                              <div className="font-medium text-xs">
+                                {emp ? `${emp.firstName} ${emp.lastName}` : `User ${rec.userId}`}
+                              </div>
+                              <div className="text-[11px] text-muted-foreground">
+                                {emp?.email || "internal"}
+                              </div>
+                            </div>
                           </div>
                         </TableCell>
-                        <TableCell className="tabular-nums">
-                          {new Date(item.date).toLocaleDateString("en-US", {
-                            weekday: "short",
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          })}
+                        <TableCell className="text-xs font-medium">
+                          {new Date(rec.date).toLocaleDateString()}
                         </TableCell>
-                        <TableCell className="tabular-nums">
-                          {item.checkInTime ? (
-                            <span className="flex items-center gap-1 text-emerald-600 font-medium">
-                              <LogIn className="size-3.5" />
-                              {new Date(item.checkInTime).toLocaleTimeString([], {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">--:--</span>
-                          )}
+                        <TableCell className="text-xs font-mono">
+                          {rec.checkInTime || <span className="text-muted-foreground">—</span>}
                         </TableCell>
-                        <TableCell className="tabular-nums">
-                          {item.checkOutTime ? (
-                            <span className="flex items-center gap-1 text-rose-600 font-medium">
-                              <LogOut className="size-3.5" />
-                              {new Date(item.checkOutTime).toLocaleTimeString([], {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">--:--</span>
-                          )}
+                        <TableCell className="text-xs font-mono">
+                          {rec.checkOutTime || <span className="text-muted-foreground">—</span>}
                         </TableCell>
-                        <TableCell className="tabular-nums font-medium">
-                          {calculateDuration(item.checkInTime, item.checkOutTime)}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              statusLower === "present"
-                                ? "default"
-                                : statusLower === "late"
-                                ? "secondary"
-                                : "outline"
-                            }
-                            className={`capitalize ${
-                              statusLower === "present"
-                                ? "bg-emerald-500/10 text-emerald-700 border-emerald-200 dark:text-emerald-400"
-                                : statusLower === "late"
-                                ? "bg-amber-500/10 text-amber-700 border-amber-200 dark:text-amber-400"
-                                : "bg-rose-500/10 text-rose-700 border-rose-200 dark:text-rose-400"
-                            }`}
-                          >
-                            {item.status}
-                          </Badge>
+                        <TableCell>{getStatusBadge(rec.status)}</TableCell>
+                        <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
+                          {rec.notes || "—"}
                         </TableCell>
                       </TableRow>
                     );
@@ -664,42 +532,40 @@ export default function AttendancePage() {
                 )}
               </TableBody>
             </Table>
-          </div>
+          </CardContent>
 
-          {/* Pagination Controls */}
-          <div className="flex items-center justify-between pt-4">
-            <div className="text-xs text-muted-foreground">
-              Showing {filteredRecords.length > 0 ? (page - 1) * limit + 1 : 0} to{" "}
-              {Math.min(page * limit, filteredRecords.length)} of {filteredRecords.length} records
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                className="gap-1"
-              >
-                <ChevronLeft className="size-4" />
-                Previous
-              </Button>
-              <span className="text-xs font-medium px-2">
+          {/* Pagination Footer */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-6 py-3 border-t">
+              <p className="text-xs text-muted-foreground">
                 Page {page} of {totalPages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-                className="gap-1"
-              >
-                Next
-                <ChevronRight className="size-4" />
-              </Button>
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage(page - 1)}
+                  className="h-8 gap-1 text-xs"
+                >
+                  <ChevronLeft className="size-3.5" />
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage(page + 1)}
+                  className="h-8 gap-1 text-xs"
+                >
+                  Next
+                  <ChevronRight className="size-3.5" />
+                </Button>
+              </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

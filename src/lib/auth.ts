@@ -1,7 +1,15 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema/auth-schema";
+import {
+  getAuthAllowedHosts,
+  getAuthFallbackUrl,
+  getAuthTrustedOrigins,
+} from "@/lib/auth-config";
+
+const authFallbackUrl = getAuthFallbackUrl();
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -24,16 +32,17 @@ export const auth = betterAuth({
       : {}),
   },
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL:
-    process.env.BETTER_AUTH_URL ||
-    process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
-    "http://localhost:3000",
-  trustedOrigins: [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
-    ...(process.env.NEXT_PUBLIC_BETTER_AUTH_URL
-      ? [process.env.NEXT_PUBLIC_BETTER_AUTH_URL]
-      : []),
-  ],
+  baseURL: {
+    allowedHosts: getAuthAllowedHosts(),
+    fallback: authFallbackUrl ?? "http://localhost:3000",
+    protocol: process.env.NODE_ENV === "production" ? "https" : "auto",
+  },
+  trustedOrigins: getAuthTrustedOrigins(),
+  rateLimit: {
+    storage: "database",
+  },
+  advanced: {
+    trustedProxyHeaders: true,
+  },
+  plugins: [nextCookies()],
 });

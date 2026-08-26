@@ -1,24 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import {
   Building2,
   Clock,
   CalendarDays,
   Bell,
   Save,
-
   DollarSign,
- 
   Briefcase,
-
   Sliders,
- 
 } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
-
-import { SiteHeader } from "@/components/main/site-header";
+import { SiteHeader } from "@/components/site-header";
+import { useSettingsStore } from "@/stores/use-settings-store";
 import {
   Card,
   CardContent,
@@ -49,56 +44,34 @@ import {
 } from "@/components/ui/tabs";
 
 export default function SettingsPage() {
-  const [loading, setLoading] = useState(false);
+  const companyName = useSettingsStore((state) => state.companyName);
+  const companyEmail = useSettingsStore((state) => state.companyEmail);
+  const timezone = useSettingsStore((state) => state.timezone);
+  const currency = useSettingsStore((state) => state.currency);
+  const officeStartTime = useSettingsStore((state) => state.officeStartTime);
+  const officeEndTime = useSettingsStore((state) => state.officeEndTime);
+  const gracePeriodMinutes = useSettingsStore((state) => state.gracePeriodMinutes);
+  const halfDayHours = useSettingsStore((state) => state.halfDayHours);
+  const autoCheckOut = useSettingsStore((state) => state.autoCheckOut);
+  const geofencing = useSettingsStore((state) => state.geofencing);
+  const annualLeaveQuota = useSettingsStore((state) => state.annualLeaveQuota);
+  const sickLeaveQuota = useSettingsStore((state) => state.sickLeaveQuota);
+  const casualLeaveQuota = useSettingsStore((state) => state.casualLeaveQuota);
+  const maxConsecutiveDays = useSettingsStore((state) => state.maxConsecutiveDays);
+  const allowHalfDayLeave = useSettingsStore((state) => state.allowHalfDayLeave);
+  const probationLeaveAllowed = useSettingsStore((state) => state.probationLeaveAllowed);
+  const dailyAttendanceDigest = useSettingsStore((state) => state.dailyAttendanceDigest);
+  const leaveRequestAlerts = useSettingsStore((state) => state.leaveRequestAlerts);
+  const latePunchAlerts = useSettingsStore((state) => state.latePunchAlerts);
+  const payrollReminders = useSettingsStore((state) => state.payrollReminders);
+  const loading = useSettingsStore((state) => state.loading);
 
-  // Tab 1: Organization Profile
-  const [companyName, setCompanyName] = useState("Dayflow Technologies Inc.");
-  const [companyCode, setCompanyCode] = useState("DF-HQ-001");
-  const [workEmail, setWorkEmail] = useState("hr@dayflow.app");
-  const [contactPhone, setContactPhone] = useState("+1 (555) 019-2834");
-  const [hqAddress, setHqAddress] = useState("100 Innovation Way, Suite 400, San Francisco, CA 94107");
-  const [timezone, setTimezone] = useState("America/Los_Angeles");
-  const [currency, setCurrency] = useState("USD");
-  const [website, setWebsite] = useState("https://dayflow.app");
-
-  // Tab 2: Attendance & Shifts
-  const [shiftStart, setShiftStart] = useState("09:00");
-  const [shiftEnd, setShiftEnd] = useState("18:00");
-  const [gracePeriod, setGracePeriod] = useState("15");
-  const [fullDayHours, setFullDayHours] = useState("8.0");
-  const [halfDayHours, setHalfDayHours] = useState("4.5");
-  const [geofencing, setGeofencing] = useState(true);
-  const [autoCheckOut, setAutoCheckOut] = useState(true);
-  const [overtimeAllowed, setOvertimeAllowed] = useState(true);
-
-  // Tab 3: Leave Quotas & Policies
-  const [paidLeaveQuota, setPaidLeaveQuota] = useState("18");
-  const [sickLeaveQuota, setSickLeaveQuota] = useState("10");
-  const [casualLeaveQuota, setCasualLeaveQuota] = useState("7");
-  const [maxCarryForward, setMaxCarryForward] = useState("5");
-  const [requireManagerApproval, setRequireManagerApproval] = useState(true);
-  const [allowHalfDayLeave, setAllowHalfDayLeave] = useState(true);
-  const [probationLeaveAllowed, setProbationLeaveAllowed] = useState(false);
-
-  // Tab 4: Notifications & Work Schedule
-  const [dailyAttendanceDigest, setDailyAttendanceDigest] = useState(true);
-  const [leaveRequestAlerts, setLeaveRequestAlerts] = useState(true);
-  const [latePunchAlerts, setLatePunchAlerts] = useState(true);
-  const [payrollReminders, setPayrollReminders] = useState(true);
-  const [workDaysMode, setWorkDaysMode] = useState("5days");
+  const setField = useSettingsStore((state) => state.setField);
+  const saveSettings = useSettingsStore((state) => state.saveSettings);
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      // Simulate saving settings
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      toast.success("HRMS settings updated successfully!");
-    } catch (err) {
-      toast.error("Failed to save settings");
-    } finally {
-      setLoading(false);
-    }
+    await saveSettings();
   };
 
   return (
@@ -111,7 +84,7 @@ export default function SettingsPage() {
           <div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
               <Link href="/dashboard" className="hover:text-foreground transition-colors">
-                Dashboard
+                Dashboard 
               </Link>
               <span>/</span>
               <span className="text-foreground font-medium">Settings</span>
@@ -126,16 +99,10 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link href="/dashboard/settings/billing">
+            <Link href="/settings/billing">
               <Button variant="outline" size="sm" className="gap-1.5">
                 <DollarSign className="size-4" />
                 Billing & Plans
-              </Button>
-            </Link>
-            <Link href="/dashboard/settings/team">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Briefcase className="size-4" />
-                Team Showcase
               </Button>
             </Link>
           </div>
@@ -182,112 +149,65 @@ export default function SettingsPage() {
                       <Input
                         id="companyName"
                         value={companyName}
-                        onChange={(e) => setCompanyName(e.target.value)}
+                        onChange={(e) => setField("companyName", e.target.value)}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="companyCode">Company Registration / Code</Label>
+                      <Label htmlFor="companyEmail">Primary HR Email *</Label>
                       <Input
-                        id="companyCode"
-                        value={companyCode}
-                        onChange={(e) => setCompanyCode(e.target.value)}
-                        className="font-mono"
+                        id="companyEmail"
+                        type="email"
+                        value={companyEmail}
+                        onChange={(e) => setField("companyEmail", e.target.value)}
+                        required
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="workEmail">Primary HR Email *</Label>
-                      <Input
-                        id="workEmail"
-                        type="email"
-                        value={workEmail}
-                        onChange={(e) => setWorkEmail(e.target.value)}
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="contactPhone">Official Contact Phone</Label>
-                      <Input
-                        id="contactPhone"
-                        type="tel"
-                        value={contactPhone}
-                        onChange={(e) => setContactPhone(e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="hqAddress">Headquarters Address</Label>
-                    <Textarea
-                      id="hqAddress"
-                      value={hqAddress}
-                      onChange={(e) => setHqAddress(e.target.value)}
-                      rows={2}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div className="space-y-2">
                       <Label htmlFor="timezone">Timezone</Label>
                       <Select
                         value={timezone}
                         onValueChange={(val) => {
-                          if (val) setTimezone(val);
+                          if (val) setField("timezone", val);
                         }}
                       >
                         <SelectTrigger id="timezone">
                           <SelectValue placeholder="Select Timezone" />
                         </SelectTrigger>
                         <SelectContent>
+                          <SelectItem value="Asia/Kolkata">India (IST - UTC+5:30)</SelectItem>
                           <SelectItem value="America/Los_Angeles">Pacific Time (US - UTC-8)</SelectItem>
                           <SelectItem value="America/New_York">Eastern Time (US - UTC-5)</SelectItem>
                           <SelectItem value="Europe/London">London (GMT - UTC+0)</SelectItem>
-                          <SelectItem value="Asia/Kolkata">India (IST - UTC+5:30)</SelectItem>
                           <SelectItem value="Asia/Tokyo">Tokyo (JST - UTC+9)</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="currency">Payroll Currency</Label>
+                      <Label htmlFor="currency">Base Currency</Label>
                       <Select
                         value={currency}
                         onValueChange={(val) => {
-                          if (val) setCurrency(val);
+                          if (val) setField("currency", val);
                         }}
                       >
                         <SelectTrigger id="currency">
                           <SelectValue placeholder="Select Currency" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="USD">USD ($) - US Dollar</SelectItem>
-                          <SelectItem value="INR">INR (₹) - Indian Rupee</SelectItem>
-                          <SelectItem value="EUR">EUR (€) - Euro</SelectItem>
-                          <SelectItem value="GBP">GBP (£) - British Pound</SelectItem>
+                          <SelectItem value="INR (₹)">INR - Indian Rupee (₹)</SelectItem>
+                          <SelectItem value="USD ($)">USD - US Dollar ($)</SelectItem>
+                          <SelectItem value="EUR (€)">EUR - Euro (€)</SelectItem>
+                          <SelectItem value="GBP (£)">GBP - British Pound (£)</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="website">Company Portal / Website</Label>
-                      <Input
-                        id="website"
-                        value={website}
-                        onChange={(e) => setWebsite(e.target.value)}
-                        placeholder="https://company.com"
-                      />
-                    </div>
                   </div>
                 </CardContent>
-                <CardFooter className="flex justify-end">
-                  <Button type="submit" disabled={loading} className="gap-1.5">
-                    <Save className="size-4" />
-                    {loading ? "Saving..." : "Save Organization Settings"}
-                  </Button>
-                </CardFooter>
               </Card>
             </TabsContent>
 
@@ -297,71 +217,39 @@ export default function SettingsPage() {
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Clock className="size-5 text-emerald-600" />
-                    Shift Timings & Punctuality Rules
+                    Standard Working Hours
                   </CardTitle>
                   <CardDescription>
-                    Define office hours, grace periods, minimum half-day hours, and automated punching rules.
+                    Define regular shift start/end timestamps and grace minutes.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div className="space-y-2">
-                      <Label htmlFor="shiftStart">Default Shift Start Time</Label>
+                      <Label htmlFor="shiftStart">Office Start Time</Label>
                       <Input
                         id="shiftStart"
                         type="time"
-                        value={shiftStart}
-                        onChange={(e) => setShiftStart(e.target.value)}
-                        required
+                        value={officeStartTime}
+                        onChange={(e) => setField("officeStartTime", e.target.value)}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="shiftEnd">Default Shift End Time</Label>
+                      <Label htmlFor="shiftEnd">Office End Time</Label>
                       <Input
                         id="shiftEnd"
                         type="time"
-                        value={shiftEnd}
-                        onChange={(e) => setShiftEnd(e.target.value)}
-                        required
+                        value={officeEndTime}
+                        onChange={(e) => setField("officeEndTime", e.target.value)}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="gracePeriod">Late Grace Period (Minutes)</Label>
+                      <Label htmlFor="grace">Late Grace Period (Mins)</Label>
                       <Input
-                        id="gracePeriod"
+                        id="grace"
                         type="number"
-                        min="0"
-                        max="60"
-                        value={gracePeriod}
-                        onChange={(e) => setGracePeriod(e.target.value)}
-                      />
-                      <span className="text-[11px] text-muted-foreground">
-                        Arrivals within {gracePeriod} mins won't be flagged as late.
-                      </span>
-                    </div>
-                  </div>
-
-                  <Separator />
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="fullDayHours">Full-Day Working Hours Required</Label>
-                      <Input
-                        id="fullDayHours"
-                        type="number"
-                        step="0.5"
-                        value={fullDayHours}
-                        onChange={(e) => setFullDayHours(e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="halfDayHours">Half-Day Minimum Hours</Label>
-                      <Input
-                        id="halfDayHours"
-                        type="number"
-                        step="0.5"
-                        value={halfDayHours}
-                        onChange={(e) => setHalfDayHours(e.target.value)}
+                        value={gracePeriodMinutes}
+                        onChange={(e) => setField("gracePeriodMinutes", Number(e.target.value))}
                       />
                     </div>
                   </div>
@@ -369,43 +257,33 @@ export default function SettingsPage() {
                   <Separator />
 
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
+                    <div className="flex items-center justify-between">
                       <div>
-                        <div className="font-semibold text-sm">Geofencing & IP Restriction</div>
-                        <div className="text-xs text-muted-foreground">
-                          Restricts check-in to designated office WiFi or GPS perimeter.
-                        </div>
+                        <Label className="text-sm font-semibold">Auto Clock-Out</Label>
+                        <p className="text-xs text-muted-foreground">
+                          Automatically clock out unclosed shifts at midnight.
+                        </p>
                       </div>
-                      <Switch checked={geofencing} onCheckedChange={setGeofencing} />
+                      <Switch
+                        checked={autoCheckOut}
+                        onCheckedChange={(checked) => setField("autoCheckOut", checked)}
+                      />
                     </div>
 
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
+                    <div className="flex items-center justify-between">
                       <div>
-                        <div className="font-semibold text-sm">Auto Check-Out at Midnight</div>
-                        <div className="text-xs text-muted-foreground">
-                          Automatically closes open punches at 23:59 if employee forgets to punch out.
-                        </div>
+                        <Label className="text-sm font-semibold">Geofencing & IP Validation</Label>
+                        <p className="text-xs text-muted-foreground">
+                          Restrict attendance punches to authorized office networks.
+                        </p>
                       </div>
-                      <Switch checked={autoCheckOut} onCheckedChange={setAutoCheckOut} />
-                    </div>
-
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
-                      <div>
-                        <div className="font-semibold text-sm">Overtime (OT) Tracking</div>
-                        <div className="text-xs text-muted-foreground">
-                          Calculate additional compensation for hours worked beyond shift schedule.
-                        </div>
-                      </div>
-                      <Switch checked={overtimeAllowed} onCheckedChange={setOvertimeAllowed} />
+                      <Switch
+                        checked={geofencing}
+                        onCheckedChange={(checked) => setField("geofencing", checked)}
+                      />
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="flex justify-end">
-                  <Button type="submit" disabled={loading} className="gap-1.5">
-                    <Save className="size-4" />
-                    {loading ? "Saving..." : "Save Attendance Rules"}
-                  </Button>
-                </CardFooter>
               </Card>
             </TabsContent>
 
@@ -415,211 +293,150 @@ export default function SettingsPage() {
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <CalendarDays className="size-5 text-amber-500" />
-                    Annual Leave Quotas & Allocation
+                    Annual Leave Allowances
                   </CardTitle>
                   <CardDescription>
-                    Set yearly leave balances, carry-over rules, and approval hierarchy.
+                    Configure default yearly quota caps for all employees.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div className="space-y-2">
-                      <Label htmlFor="paidLeave">Paid Time Off (PTO / Annual)</Label>
+                      <Label htmlFor="paidQuota">Paid Annual Leave (Days)</Label>
                       <Input
-                        id="paidLeave"
+                        id="paidQuota"
                         type="number"
-                        value={paidLeaveQuota}
-                        onChange={(e) => setPaidLeaveQuota(e.target.value)}
-                        className="font-bold text-lg"
+                        value={annualLeaveQuota}
+                        onChange={(e) => setField("annualLeaveQuota", Number(e.target.value))}
                       />
-                      <span className="text-[11px] text-muted-foreground">Days per employee / year</span>
                     </div>
-
                     <div className="space-y-2">
-                      <Label htmlFor="sickLeave">Sick Leaves</Label>
+                      <Label htmlFor="sickQuota">Sick Leave (Days)</Label>
                       <Input
-                        id="sickLeave"
+                        id="sickQuota"
                         type="number"
                         value={sickLeaveQuota}
-                        onChange={(e) => setSickLeaveQuota(e.target.value)}
-                        className="font-bold text-lg"
+                        onChange={(e) => setField("sickLeaveQuota", Number(e.target.value))}
                       />
-                      <span className="text-[11px] text-muted-foreground">Medical emergency days</span>
                     </div>
-
                     <div className="space-y-2">
-                      <Label htmlFor="casualLeave">Casual Leaves</Label>
+                      <Label htmlFor="casualQuota">Casual Leave (Days)</Label>
                       <Input
-                        id="casualLeave"
+                        id="casualQuota"
                         type="number"
                         value={casualLeaveQuota}
-                        onChange={(e) => setCasualLeaveQuota(e.target.value)}
-                        className="font-bold text-lg"
+                        onChange={(e) => setField("casualLeaveQuota", Number(e.target.value))}
                       />
-                      <span className="text-[11px] text-muted-foreground">Unplanned personal leaves</span>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="maxCarry">Max Carry Forward</Label>
-                      <Input
-                        id="maxCarry"
-                        type="number"
-                        value={maxCarryForward}
-                        onChange={(e) => setMaxCarryForward(e.target.value)}
-                        className="font-bold text-lg"
-                      />
-                      <span className="text-[11px] text-muted-foreground">Rollover to next year</span>
                     </div>
                   </div>
 
                   <Separator />
 
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
+                    <div className="flex items-center justify-between">
                       <div>
-                        <div className="font-semibold text-sm">Mandatory Manager Approval</div>
-                        <div className="text-xs text-muted-foreground">
-                          All leave requests must be approved by the reporting manager.
-                        </div>
-                      </div>
-                      <Switch
-                        checked={requireManagerApproval}
-                        onCheckedChange={setRequireManagerApproval}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
-                      <div>
-                        <div className="font-semibold text-sm">Allow Half-Day Leaves</div>
-                        <div className="text-xs text-muted-foreground">
-                          Employees can apply for morning or afternoon half-day time off.
-                        </div>
+                        <Label className="text-sm font-semibold">Allow Half-Day Leaves</Label>
+                        <p className="text-xs text-muted-foreground">
+                          Permit employees to take morning or afternoon half-day leaves.
+                        </p>
                       </div>
                       <Switch
                         checked={allowHalfDayLeave}
-                        onCheckedChange={setAllowHalfDayLeave}
+                        onCheckedChange={(checked) => setField("allowHalfDayLeave", checked)}
                       />
                     </div>
 
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
+                    <div className="flex items-center justify-between">
                       <div>
-                        <div className="font-semibold text-sm">Paid Leaves During Probation</div>
-                        <div className="text-xs text-muted-foreground">
-                          Allow employees to utilize paid leave balance during their 90-day probation period.
-                        </div>
+                        <Label className="text-sm font-semibold">Leaves in Probation</Label>
+                        <p className="text-xs text-muted-foreground">
+                          Allow employees in probation period to apply for paid time off.
+                        </p>
                       </div>
                       <Switch
                         checked={probationLeaveAllowed}
-                        onCheckedChange={setProbationLeaveAllowed}
+                        onCheckedChange={(checked) => setField("probationLeaveAllowed", checked)}
                       />
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="flex justify-end">
-                  <Button type="submit" disabled={loading} className="gap-1.5">
-                    <Save className="size-4" />
-                    {loading ? "Saving..." : "Save Leave Policies"}
-                  </Button>
-                </CardFooter>
               </Card>
             </TabsContent>
 
-            {/* TAB 4: NOTIFICATIONS & WORK SCHEDULE */}
+            {/* TAB 4: NOTIFICATIONS */}
             <TabsContent value="notifications" className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Bell className="size-5 text-indigo-500" />
-                    Automated Notifications & Work Week
+                    Automated Notifications & Reminders
                   </CardTitle>
                   <CardDescription>
-                    Configure email digests, push notifications, and default company work schedules.
+                    Manage system triggers, email digests, and approval alerts.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="workDays">Standard Work Week Schedule</Label>
-                    <Select
-                      value={workDaysMode}
-                      onValueChange={(val) => {
-                        if (val) setWorkDaysMode(val);
-                      }}
-                    >
-                      <SelectTrigger id="workDays" className="w-full sm:w-80">
-                        <SelectValue placeholder="Select work week" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="5days">5 Days (Monday to Friday, Sat & Sun Off)</SelectItem>
-                        <SelectItem value="altSat">5.5 Days (Alternate Saturdays Working)</SelectItem>
-                        <SelectItem value="6days">6 Days (Monday to Saturday, Sunday Off)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-sm font-semibold">Daily Attendance Digest</Label>
+                      <p className="text-xs text-muted-foreground">
+                        Send daily shift summaries to managers at 18:30 PM.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={dailyAttendanceDigest}
+                      onCheckedChange={(checked) => setField("dailyAttendanceDigest", checked)}
+                    />
                   </div>
 
-                  <Separator />
-
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
-                      <div>
-                        <div className="font-semibold text-sm">Daily Attendance Summary to HR</div>
-                        <div className="text-xs text-muted-foreground">
-                          Send automated 10:00 AM attendance summary of present/late/absent counts.
-                        </div>
-                      </div>
-                      <Switch
-                        checked={dailyAttendanceDigest}
-                        onCheckedChange={setDailyAttendanceDigest}
-                      />
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-sm font-semibold">Leave Request Alerts</Label>
+                      <p className="text-xs text-muted-foreground">
+                        Notify managers immediately when an employee applies for time off.
+                      </p>
                     </div>
+                    <Switch
+                      checked={leaveRequestAlerts}
+                      onCheckedChange={(checked) => setField("leaveRequestAlerts", checked)}
+                    />
+                  </div>
 
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
-                      <div>
-                        <div className="font-semibold text-sm">Instant Leave Request Alerts</div>
-                        <div className="text-xs text-muted-foreground">
-                          Notify managers immediately via email & in-app alerts when a request is submitted.
-                        </div>
-                      </div>
-                      <Switch
-                        checked={leaveRequestAlerts}
-                        onCheckedChange={setLeaveRequestAlerts}
-                      />
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-sm font-semibold">Late Punch Alerts</Label>
+                      <p className="text-xs text-muted-foreground">
+                        Alert department leads when punches exceed grace thresholds.
+                      </p>
                     </div>
+                    <Switch
+                      checked={latePunchAlerts}
+                      onCheckedChange={(checked) => setField("latePunchAlerts", checked)}
+                    />
+                  </div>
 
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
-                      <div>
-                        <div className="font-semibold text-sm">Late Punch Automated Reminders</div>
-                        <div className="text-xs text-muted-foreground">
-                          Send a reminder notification to employees who have not clocked in past grace period.
-                        </div>
-                      </div>
-                      <Switch
-                        checked={latePunchAlerts}
-                        onCheckedChange={setLatePunchAlerts}
-                      />
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-sm font-semibold">Payroll Reminders</Label>
+                      <p className="text-xs text-muted-foreground">
+                        Send monthly payslip approval reminders 3 days before cutoff.
+                      </p>
                     </div>
-
-                    <div className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20">
-                      <div>
-                        <div className="font-semibold text-sm">Payroll Cycle Cutoff Alerts</div>
-                        <div className="text-xs text-muted-foreground">
-                          Alert HR team 3 days prior to monthly payroll cutoff for attendance regularizations.
-                        </div>
-                      </div>
-                      <Switch
-                        checked={payrollReminders}
-                        onCheckedChange={setPayrollReminders}
-                      />
-                    </div>
+                    <Switch
+                      checked={payrollReminders}
+                      onCheckedChange={(checked) => setField("payrollReminders", checked)}
+                    />
                   </div>
                 </CardContent>
-                <CardFooter className="flex justify-end">
-                  <Button type="submit" disabled={loading} className="gap-1.5">
-                    <Save className="size-4" />
-                    {loading ? "Saving..." : "Save Notification Preferences"}
-                  </Button>
-                </CardFooter>
               </Card>
             </TabsContent>
+
+            <div className="flex justify-end pt-4">
+              <Button type="submit" size="lg" disabled={loading} className="gap-2">
+                <Save className="size-4" />
+                {loading ? "Saving..." : "Save Settings"}
+              </Button>
+            </div>
           </Tabs>
         </form>
       </div>

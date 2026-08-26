@@ -20,6 +20,7 @@ export default async function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar />
+      
       <SidebarInset>{children}</SidebarInset>
     </SidebarProvider>
   );
