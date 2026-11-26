@@ -80,7 +80,7 @@ export function ShiftOverview() {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="shift-heading"
-          className="font-display text-[28px] font-[var(--display-weight)] leading-[1.1] tracking-[-0.01em] text-[var(--ink)]"
+          className="type-section-title text-[var(--ink)]"
         >
           Today’s shift
         </h2>
@@ -92,7 +92,7 @@ export function ShiftOverview() {
       {/* Hero row: Numeral XL left, Primary Pill Button right */}
       <div className="flex flex-wrap items-baseline justify-between gap-4 pt-2">
         <div>
-          <span className="font-display text-[clamp(56px,8vw,96px)] font-[var(--display-weight)] leading-[0.95] tracking-[-0.04em] tabular-nums text-[var(--ink)]">
+          <span className="type-metric text-[var(--ink)]">
             {elapsed.hours}h {String(elapsed.mins).padStart(2, "0")}m
           </span>
           <p className="mt-2 text-[13px] text-[var(--muted)]">

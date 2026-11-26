@@ -70,7 +70,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap text-[var(--muted)] [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 text-left align-middle type-table-head whitespace-nowrap text-[var(--muted)] [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -83,7 +83,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-3 py-3.5 align-middle tabular-nums whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "px-3 py-3.5 align-middle type-table-value whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

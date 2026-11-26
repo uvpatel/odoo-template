@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { DashboardContent } from "@/components/dashboard/dashboard-content";
-import { SiteHeader } from "@/components/site-header";
+import { DashboardPageLayout } from "@/components/dashboard/dashboard-page-layout";
+import { AttendanceStatus } from "@/components/attendance-status";
 import { useAttendanceStore } from "@/stores/use-attendance-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,31 +18,22 @@ export default function DailyAttendancePage() {
   const checkOut = useAttendanceStore((state) => state.checkOut);
 
   return (
-    <div className="flex flex-1 flex-col min-h-screen bg-background">
-      <SiteHeader title="Daily Attendance" />
-
-      <DashboardContent className="flex flex-1 flex-col gap-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-              <CalendarDays className="size-7 text-primary" />
-              Today&apos;s Attendance Logs
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Real-time check-in status and active shift tracking for today.
-            </p>
-          </div>
-
-          <Button
-            size="sm"
-            onClick={() => (isCheckedIn ? checkOut() : checkIn())}
-            variant={isCheckedIn ? "outline" : "default"}
-            className="gap-1.5"
-          >
-            {isCheckedIn ? <LogOut className="size-4 text-emerald-500" /> : <LogIn className="size-4" />}
-            {isCheckedIn ? "Clock Out" : "Clock In"}
-          </Button>
-        </div>
+    <DashboardPageLayout
+      eyebrow="Daily View"
+      title="Today's Attendance Logs"
+      description="Real-time check-in status and active shift tracking for today."
+      actions={
+        <Button
+          size="sm"
+          onClick={() => (isCheckedIn ? checkOut() : checkIn())}
+          variant={isCheckedIn ? "outline" : "default"}
+          className="gap-1.5 rounded-full"
+        >
+          {isCheckedIn ? <LogOut className="size-4 text-[var(--ok-text)]" /> : <LogIn className="size-4" />}
+          {isCheckedIn ? "Clock Out" : "Clock In"}
+        </Button>
+      }
+    >
 
         <Card>
           <CardHeader className="border-b">
@@ -72,9 +63,7 @@ export default function DailyAttendancePage() {
                       <TableCell className="text-xs font-mono">{rec.checkInTime || "—"}</TableCell>
                       <TableCell className="text-xs font-mono">{rec.checkOutTime || "—"}</TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 text-xs">
-                          {rec.status}
-                        </Badge>
+                        <AttendanceStatus status={rec.status} />
                       </TableCell>
                     </TableRow>
                   );
@@ -83,7 +72,6 @@ export default function DailyAttendancePage() {
             </Table>
           </CardContent>
         </Card>
-      </DashboardContent>
-    </div>
+    </DashboardPageLayout>
   );
 }

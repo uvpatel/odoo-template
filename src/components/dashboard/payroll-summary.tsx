@@ -37,7 +37,7 @@ export function PayrollSummary() {
         <div className="flex items-baseline justify-between">
           <h2
             id="payroll-heading"
-            className="font-display text-[28px] font-[var(--display-weight)] leading-[1.1] tracking-[-0.01em] text-[var(--ink)]"
+            className="type-section-title text-[var(--ink)]"
           >
             Payroll
           </h2>
@@ -56,7 +56,7 @@ export function PayrollSummary() {
         <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
           Net salary run
         </span>
-        <span className="font-display text-[48px] sm:text-[56px] font-[var(--display-weight)] leading-none tracking-[-0.03em] tabular-nums text-[var(--ink)]">
+        <span className="type-metric text-[var(--ink)]">
           {currencyFormatter.format(totalNet)}
         </span>
       </div>

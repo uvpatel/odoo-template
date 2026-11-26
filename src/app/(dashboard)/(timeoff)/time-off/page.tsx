@@ -150,8 +150,8 @@ export default function TimeOffPage() {
         {/* Page Header */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-              <CalendarClock className="size-7 text-primary" />
+            <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
+              <CalendarClock className="size-6 text-primary shrink-0" />
               Time Off & Leave Quotas
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -272,7 +272,7 @@ export default function TimeOffPage() {
                 <span>Paid Annual Leave</span>
                 <Plane className="size-4 text-primary" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{balances.paid.remaining} Days</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">{balances.paid.remaining} Days</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               {balances.paid.used} used of {balances.paid.total} quota
@@ -285,7 +285,7 @@ export default function TimeOffPage() {
                 <span>Sick Leave</span>
                 <Clock className="size-4 text-emerald-500" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{balances.sick.remaining} Days</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">{balances.sick.remaining} Days</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               {balances.sick.used} used of {balances.sick.total} quota
@@ -298,7 +298,7 @@ export default function TimeOffPage() {
                 <span>Casual Leave</span>
                 <Calendar className="size-4 text-amber-500" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{balances.casual.remaining} Days</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">{balances.casual.remaining} Days</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               {balances.casual.used} used of {balances.casual.total} quota
@@ -311,7 +311,7 @@ export default function TimeOffPage() {
                 <span>Unpaid Leave</span>
                 <Sparkles className="size-4 text-muted-foreground" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{balances.unpaid.remaining} Days</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">{balances.unpaid.remaining} Days</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               Flexible allowance

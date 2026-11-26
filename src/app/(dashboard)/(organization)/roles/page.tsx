@@ -26,7 +26,7 @@ export default function RolesPage() {
         {/* Header */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+            <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
               <ShieldCheck className="size-7 text-primary" />
               Role-Based Access Control
             </h1>

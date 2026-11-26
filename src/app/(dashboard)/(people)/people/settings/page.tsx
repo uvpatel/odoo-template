@@ -25,7 +25,7 @@ export default function PeopleSettingsPage() {
 
       <DashboardContent className="flex flex-1 flex-col gap-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+          <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
             <Sliders className="size-7 text-primary" />
             Employee Management Preferences
           </h1>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useAttendanceStore } from "@/stores/use-attendance-store";
 import { useEmployeeStore } from "@/stores/use-employee-store";
+import { AttendanceStatus } from "@/components/attendance-status";
 
 function getInitials(name?: string) {
   if (!name) return "EM";
@@ -51,7 +52,7 @@ export function AttendancePulse() {
       <div className="flex items-baseline justify-between">
         <h2
           id="attendance-heading"
-          className="font-display text-[28px] font-[var(--display-weight)] leading-[1.1] tracking-[-0.01em] text-[var(--ink)]"
+          className="type-section-title text-[var(--ink)]"
         >
           Attendance pulse
         </h2>
@@ -67,7 +68,7 @@ export function AttendancePulse() {
       {/* Hero row: Numeral L 80% on duty + 6px Segmented Bar + Legend (§7.5) */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-baseline gap-4">
-          <span className="font-display text-[56px] font-[var(--display-weight)] leading-none tracking-[-0.03em] tabular-nums text-[var(--ink)]">
+          <span className="type-metric text-[var(--ink)]">
             {percent}%
           </span>
           <span className="text-[14px] text-[var(--muted)]">
@@ -114,12 +115,7 @@ export function AttendancePulse() {
 
       {/* Employee Rows (§7.5: 36px avatar, name 16px/500, right-aligned status with dot and label) */}
       <div className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
-        {roster.map((emp) => {
-          const isPresent = emp.status === "Present";
-          const isLate = emp.status === "Late";
-          const isAway = emp.status === "Away";
-
-          return (
+        {roster.map((emp) => (
             <div
               key={emp.id}
               className="flex min-h-[56px] items-center justify-between py-2 transition-colors duration-120 hover:bg-[var(--surface-hover)] px-2 -mx-2 rounded-lg"
@@ -141,35 +137,12 @@ export function AttendancePulse() {
                 </div>
               </div>
 
-              {/* Status dot + text label */}
-              <div className="flex items-center gap-2 pl-4">
-                <span
-                  className="size-2 rounded-full shrink-0"
-                  style={{
-                    backgroundColor: isPresent
-                      ? "var(--ok-fill)"
-                      : isLate
-                      ? "var(--warn-fill)"
-                      : "var(--away-fill)",
-                  }}
-                  aria-hidden="true"
-                />
-                <span
-                  className="text-[13px] font-medium"
-                  style={{
-                    color: isPresent
-                      ? "var(--ok-text)"
-                      : isLate
-                      ? "var(--warn-text)"
-                      : "var(--away-text)",
-                  }}
-                >
-                  {emp.status}
-                </span>
+              {/* Icon + text status indicator */}
+              <div className="pl-4">
+                <AttendanceStatus status={emp.status} className="min-w-0 justify-end" />
               </div>
             </div>
-          );
-        })}
+        ))}
       </div>
     </section>
   );

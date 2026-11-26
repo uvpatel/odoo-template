@@ -21,7 +21,7 @@ export default function OnboardingPage() {
       <DashboardContent className="flex flex-1 flex-col gap-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+            <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
               <UserPlus className="size-7 text-primary" />
               New Joiner Onboarding Workflow
             </h1>
@@ -45,7 +45,7 @@ export default function OnboardingPage() {
                 <span>In Progress</span>
                 <Clock className="size-4 text-amber-500" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">2</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">2</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               Pending document submission
@@ -58,7 +58,7 @@ export default function OnboardingPage() {
                 <span>Completed This Month</span>
                 <CheckCircle2 className="size-4 text-emerald-500" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">5</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">5</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               Fully activated accounts
@@ -71,7 +71,7 @@ export default function OnboardingPage() {
                 <span>Upcoming Starts</span>
                 <Calendar className="size-4 text-primary" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">1</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">1</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               Starting next Monday

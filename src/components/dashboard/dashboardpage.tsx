@@ -9,13 +9,18 @@ import { ActionQueue } from "@/components/dashboard/action-queue";
 import { PayrollSummary } from "@/components/dashboard/payroll-summary";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
-import { useAuthStore } from "@/stores/use-auth-store";
+import { useSession } from "@/lib/auth-client";
 
 export default function DashboardPage() {
-  const user = useAuthStore((state) => state.user);
+  const { data: session } = useSession();
+  const sessionUser = session?.user;
 
-  const firstName = user?.name ? user.name.trim().split(/\s+/)[0] : "Alex";
-  const userRole = user?.role || "Admin / HR Specialist";
+  const firstName = sessionUser?.name
+    ? sessionUser.name.trim().split(/\s+/)[0]
+    : sessionUser?.email
+      ? sessionUser.email.split("@")[0]
+      : undefined;
+  const userRole = (sessionUser as { role?: string } | undefined)?.role;
 
   return (
     <main className="w-full">

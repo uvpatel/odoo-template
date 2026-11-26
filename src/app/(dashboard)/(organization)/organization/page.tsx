@@ -28,8 +28,8 @@ export default function OrganizationPage() {
         {/* Header */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-              <Building2 className="size-7 text-primary" />
+            <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
+              <Building2 className="size-6 text-primary shrink-0" />
               Company Organization & Teams
             </h1>
             <p className="text-sm text-muted-foreground">

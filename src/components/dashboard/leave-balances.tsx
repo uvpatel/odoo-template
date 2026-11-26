@@ -38,7 +38,7 @@ export function LeaveBalances() {
       <div className="flex items-baseline justify-between">
         <h2
           id="leave-heading"
-          className="font-display text-[28px] font-[var(--display-weight)] leading-[1.1] tracking-[-0.01em] text-[var(--ink)]"
+          className="type-section-title text-[var(--ink)]"
         >
           Leave balances
         </h2>
@@ -62,7 +62,7 @@ export function LeaveBalances() {
                 {type.label}
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="font-display text-[48px] sm:text-[56px] font-[var(--display-weight)] leading-none tracking-[-0.03em] tabular-nums text-[var(--ink)]">
+                <span className="type-metric text-[var(--ink)]">
                   {type.remaining}
                 </span>
                 <span className="text-[14px] text-[var(--muted)]">

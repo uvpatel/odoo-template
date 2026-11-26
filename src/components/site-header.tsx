@@ -1,21 +1,16 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Bell, Sun, Moon, Menu } from "lucide-react";
+import { Search, Bell, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
-import { cn } from "@/lib/utils";
-import { useSidebar } from "@/components/ui/sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { UserProfile } from "@/components/user-profile";
 import { useAppStore } from "@/stores/use-app-store";
 import { useAttendanceStore } from "@/stores/use-attendance-store";
-import { useAuthStore } from "@/stores/use-auth-store";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -43,11 +38,6 @@ export function SiteHeader({
 }: SiteHeaderProps = {}) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
-  const { toggleSidebar } = useSidebar();
-
-  const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
-  const getInitials = useAuthStore((state) => state.getInitials);
 
   const isCheckedIn = useAttendanceStore((state) => state.isCheckedIn);
   const userCheckIn = useAttendanceStore((state) => state.userCheckIn);
@@ -86,28 +76,22 @@ export function SiteHeader({
     else router.push("/dashboard");
   };
 
-  const displayName = user?.name || "Alex Morgan";
-  const initials = getInitials() || "AM";
   const isDark = mounted && theme === "dark";
 
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-[var(--rule)] bg-[var(--bg)] px-4 sm:px-6 lg:px-8">
-      {/* Left: Mobile Drawer Trigger & Title (on smaller screens) */}
+      {/* Left: Official SidebarTrigger (desktop collapse/expand + mobile drawer) & mobile title */}
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={toggleSidebar}
-          aria-label="Toggle navigation menu"
-          className="flex size-10 items-center justify-center rounded-lg text-[var(--ink)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:hidden"
-        >
-          <Menu className="size-5" strokeWidth={1.6} />
-        </button>
+        <SidebarTrigger
+          aria-label="Toggle sidebar navigation"
+          className="size-9 rounded-lg text-[var(--ink)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        />
         <span className="font-display text-lg font-semibold text-[var(--ink)] lg:hidden">
           {title || "Dayflow"}
         </span>
       </div>
 
-      {/* Middle: Search with bottom-border field (1px --ink), ⌘K hint (§7.2) */}
+      {/* Middle: Search with bottom-border field, ⌘K hint */}
       {showSearch && (
         <form
           onSubmit={handleSearchSubmit}
@@ -126,7 +110,7 @@ export function SiteHeader({
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Search pages, employees, actions…"
-              className="h-11 w-full border-b border-[var(--rule)] bg-transparent pl-8 pr-12 text-[14px] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)] transition-colors duration-150 ease-[var(--ease-out)]"
+              className="h-11 w-full border-b border-[var(--rule)] bg-transparent pl-8 pr-12 text-[13px] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)] transition-colors duration-150 ease-[var(--ease-out)]"
             />
             <kbd className="pointer-events-none absolute right-1 hidden sm:inline-flex items-center rounded border border-[var(--rule)] bg-[var(--surface-hover)] px-1.5 py-0.5 text-[11px] font-mono text-[var(--muted)]">
               ⌘K
@@ -135,7 +119,7 @@ export function SiteHeader({
         </form>
       )}
 
-      {/* Right Controls: In-chip, Theme Toggle, Notification Bell, User Avatar (§7.2) */}
+      {/* Right Controls: In-chip, Theme Toggle, Notification Bell, User Profile */}
       <div className="flex items-center gap-3 ml-auto">
         {isCheckedIn && (
           <span className="hidden md:inline-flex items-center rounded-full border border-[var(--ok-fill)]/25 bg-[var(--surface-tint)] px-3 py-1 text-[12px] font-medium tabular-nums text-[var(--ok-text)]">
@@ -168,7 +152,7 @@ export function SiteHeader({
                 <button
                   type="button"
                   aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
-                  className="relative flex size-10 items-center justify-center rounded-full text-[var(--ink)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
+                  className="relative flex size-10 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
                 />
               }
             >
@@ -182,7 +166,7 @@ export function SiteHeader({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-80 border border-[var(--rule)] bg-[var(--bg)] p-0 text-[var(--ink)] shadow-none"
+              className="w-80 border border-[var(--rule)] bg-[var(--bg)] p-0 text-[var(--ink)] shadow-md"
             >
               <div className="flex items-center justify-between border-b border-[var(--rule)] px-4 py-3">
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
@@ -219,51 +203,8 @@ export function SiteHeader({
           </DropdownMenu>
         )}
 
-        {/* User Profile Menu */}
-        {showUserMenu && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label={`User menu for ${displayName}`}
-                  className="flex size-10 items-center justify-center rounded-full border border-[var(--avatar-line)] bg-[var(--surface-tint)] font-display text-xs font-semibold text-[var(--ink)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                />
-              }
-            >
-              {initials}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-56 border border-[var(--rule)] bg-[var(--bg)] p-1 text-[var(--ink)] shadow-none"
-            >
-              <DropdownMenuLabel className="px-3 py-2 text-xs">
-                <p className="font-semibold text-[var(--ink)]">{displayName}</p>
-                <p className="text-[11px] text-[var(--muted)]">{user?.email || "alex@dayflow.com"}</p>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-[var(--rule)]" />
-              <DropdownMenuItem
-                render={<Link href="/people/profile" />}
-                className="cursor-pointer text-xs hover:bg-[var(--surface-hover)]"
-              >
-                My profile
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                render={<Link href="/settings" />}
-                className="cursor-pointer text-xs hover:bg-[var(--surface-hover)]"
-              >
-                Account settings
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="bg-[var(--rule)]" />
-              <DropdownMenuItem
-                onClick={() => logout(() => router.push("/sign-in"))}
-                className="cursor-pointer text-xs text-[var(--warn-text)] hover:bg-[var(--surface-hover)]"
-              >
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        {/* Reusable Authenticated User Profile Menu */}
+        {showUserMenu && <UserProfile variant="header" />}
       </div>
     </header>
   );

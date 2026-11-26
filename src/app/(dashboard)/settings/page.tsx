@@ -90,8 +90,8 @@ export default function SettingsPage() {
               <span>/</span>
               <span className="text-foreground font-medium">Settings</span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-              <Sliders className="size-7 text-primary" />
+            <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
+              <Sliders className="size-6 text-primary shrink-0" />
               HRMS Organization Settings
             </h1>
             <p className="text-sm text-muted-foreground">

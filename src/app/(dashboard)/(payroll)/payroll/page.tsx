@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { DashboardContent } from "@/components/dashboard/dashboard-content";
-import { SiteHeader } from "@/components/site-header";
+import { DashboardPageLayout } from "@/components/dashboard/dashboard-page-layout";
 import { usePayrollStore, Payslip } from "@/stores/use-payroll-store";
 import { useEmployeeStore } from "@/stores/use-employee-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,33 +34,19 @@ export default function PayrollPage() {
   };
 
   return (
-    <div className="flex flex-1 flex-col min-h-screen bg-background">
-      <SiteHeader title="Payroll & Payslips" />
-
-      <DashboardContent className="flex flex-1 flex-col gap-6">
-        {/* Header */}
-        <div className="flex flex-col gap-2 border-b border-[var(--rule)] pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-              Payroll Ledger
-            </span>
-            <h1 className="font-display text-3xl font-[var(--display-weight)] tracking-[-0.02em] text-[var(--ink)] sm:text-4xl">
-              Payroll Disbursement &amp; Payslips
-            </h1>
-            <p className="text-sm text-[var(--muted)]">
-              Manage salary processing, tax deductions, and employee pay stubs for {selectedPeriod}.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link href="/payroll/structured">
-              <Button variant="outline" size="sm" className="gap-1.5 rounded-full">
-                <FileText className="size-4" />
-                Salary Structures
-              </Button>
-            </Link>
-          </div>
-        </div>
+    <DashboardPageLayout
+      eyebrow="Payroll Ledger"
+      title="Payroll Disbursement & Payslips"
+      description={`Manage salary processing, tax deductions, and employee pay stubs for ${selectedPeriod}.`}
+      actions={
+        <Link href="/payroll/structured">
+          <Button variant="outline" size="sm" className="gap-1.5 rounded-full">
+            <FileText className="size-4" />
+            Salary Structures
+          </Button>
+        </Link>
+      }
+    >
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -188,7 +173,6 @@ export default function PayrollPage() {
             </Table>
           </CardContent>
         </Card>
-      </DashboardContent>
-    </div>
+    </DashboardPageLayout>
   );
 }

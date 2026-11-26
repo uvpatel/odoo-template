@@ -49,7 +49,7 @@ export function ActionQueue() {
       <div className="flex items-baseline justify-between">
         <h2
           id="queue-heading"
-          className="font-display text-[28px] font-[var(--display-weight)] leading-[1.1] tracking-[-0.01em] text-[var(--ink)]"
+          className="type-section-title text-[var(--ink)]"
         >
           Needs attention
         </h2>

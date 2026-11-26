@@ -168,7 +168,7 @@ export default function BillingPage() {
               <span>/</span>
               <span className="text-foreground font-medium">Billing</span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+            <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
               <CreditCard className="size-7 text-primary" />
               Subscription, Plans & Invoices
             </h1>
@@ -255,7 +255,7 @@ export default function BillingPage() {
             <Badge variant="outline" className="text-xs uppercase tracking-wider text-primary border-primary/30">
               Upgrade or Switch Plans
             </Badge>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
+            <h2 className="type-section-title text-[var(--ink)]">
               Flexible tiers engineered for growing teams
             </h2>
             <p className="text-sm text-muted-foreground">

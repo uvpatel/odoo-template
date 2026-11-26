@@ -199,7 +199,7 @@ export default function LeaveApprovalsPage() {
                 <span>Rejected</span>
                 <XCircle className="size-4 text-rose-500" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{rejectedCount}</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">{rejectedCount}</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               Declined requests
@@ -212,7 +212,7 @@ export default function LeaveApprovalsPage() {
                 <span>Total Requests</span>
                 <Calendar className="size-4 text-primary" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{leaveRequests.length}</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">{leaveRequests.length}</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               All time request history

@@ -23,6 +23,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
+import { AttendanceStatus } from "@/components/attendance-status";
 import { useAttendanceStore } from "@/stores/use-attendance-store";
 
 import {
@@ -128,39 +129,6 @@ export default function AttendancePage() {
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     createManualEntry();
-  };
-
-  const getStatusBadge = (status: string) => {
-    switch (status.toLowerCase()) {
-      case "present":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ok-fill)]/25 bg-[var(--ok-fill)]/10 px-2.5 py-1 text-[12px] font-medium text-[var(--ok-text)]">
-            <span className="size-1.5 rounded-full bg-[var(--ok-fill)]" aria-hidden="true" />
-            Present
-          </span>
-        );
-      case "late":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--warn-fill)]/30 bg-[var(--warn-fill)]/10 px-2.5 py-1 text-[12px] font-medium text-[var(--warn-text)]">
-            <span className="size-1.5 rounded-full bg-[var(--warn-fill)]" aria-hidden="true" />
-            Late Arrival
-          </span>
-        );
-      case "on-leave":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-2.5 py-1 text-[12px] font-medium text-[var(--accent)]">
-            <span className="size-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-            On Leave
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-[12px] font-medium text-destructive">
-            <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />
-            Absent
-          </span>
-        );
-    }
   };
 
   return (
@@ -601,7 +569,9 @@ export default function AttendancePage() {
                         <TableCell className="text-xs font-mono tabular-nums text-[var(--ink)]">
                           {rec.checkOutTime || <span className="text-[var(--muted)]">—</span>}
                         </TableCell>
-                        <TableCell>{getStatusBadge(rec.status)}</TableCell>
+                        <TableCell>
+                          <AttendanceStatus status={rec.status} />
+                        </TableCell>
                         <TableCell className="max-w-[200px] truncate text-xs text-[var(--muted)]">
                           {rec.notes || "—"}
                         </TableCell>

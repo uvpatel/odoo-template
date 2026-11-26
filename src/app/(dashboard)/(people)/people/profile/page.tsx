@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
-import { useAuthStore } from "@/stores/use-auth-store";
+import { useAuthStore, computeInitials } from "@/stores/use-auth-store";
 import { useAttendanceStore } from "@/stores/use-attendance-store";
 import { useLeaveStore } from "@/stores/use-leave-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -23,12 +23,22 @@ export default function UserProfilePage() {
   const isCheckedIn = useAttendanceStore((state) => state.isCheckedIn);
   const balances = useLeaveStore((state) => state.balances);
 
-  const [name, setName] = useState(user?.name || "Alex Morgan");
-  const [email, setEmail] = useState(user?.email || "alex.morgan@example.com");
-  const [role, setRole] = useState(user?.role || "Admin / HR Specialist");
+  const { data, isPending } = authClient.useSession();
+  const sessionUser = data?.user;
+  const sessionRole = (sessionUser as { role?: string } | undefined)?.role;
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
-const { data, isPending, error } = authClient.useSession();
+  React.useEffect(() => {
+    if (sessionUser) {
+      setName(sessionUser.name || "");
+      setEmail(sessionUser.email || "");
+      setRole(sessionRole || "");
+    }
+  }, [sessionUser, sessionRole]);
   
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,26 +68,32 @@ const { data, isPending, error } = authClient.useSession();
         <Card>
           <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-6">
             <Avatar className="size-20 border-2 border-primary/20">
-              <AvatarImage src={user?.image || ""} alt={name} />
+              {sessionUser?.image ? (
+                <AvatarImage src={sessionUser.image} alt={name || "Profile"} />
+              ) : null}
               <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
-                {getInitials()}
+                {computeInitials(name || sessionUser?.name, email || sessionUser?.email)}
               </AvatarFallback>
             </Avatar>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <CardTitle className="text-2xl">{name}</CardTitle>
+                <CardTitle className="text-2xl">
+                  {isPending ? "Loading…" : name || sessionUser?.name || "Account"}
+                </CardTitle>
                 <Badge variant={isCheckedIn ? "default" : "secondary"}>
                   {isCheckedIn ? "Online / Clocked In" : "Off Duty"}
                 </Badge>
               </div>
               <CardDescription className="flex items-center gap-2">
                 <Mail className="size-3.5" />
-                {email}
+                {isPending ? "Loading…" : email || sessionUser?.email || ""}
               </CardDescription>
-              <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5 mt-1">
-                <Shield className="size-3.5 text-primary" />
-                {role}
-              </p>
+              {role ? (
+                <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5 mt-1">
+                  <Shield className="size-3.5 text-primary" />
+                  {role}
+                </p>
+              ) : null}
             </div>
           </CardHeader>
 

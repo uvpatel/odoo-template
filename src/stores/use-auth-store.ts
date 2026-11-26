@@ -42,15 +42,9 @@ export function computeInitials(name?: string | null, email?: string | null): st
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: {
-    id: "1",
-    name: "Alex Morgan",
-    email: "alex.morgan@example.com",
-    role: "Admin / HR Specialist",
-    image: "",
-  },
+  user: null,
   session: null,
-  isAuthenticated: true,
+  isAuthenticated: false,
   isLoading: false,
   isLoggingOut: false,
 
@@ -63,7 +57,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setSession: (session) =>
     set({
       session,
-      user: session?.user || get().user,
+      user: session?.user ?? null,
       isAuthenticated: !!session?.user,
     }),
 

@@ -1,5 +1,5 @@
-"use server";
 import Image from "next/image";
+import { DashboardPageLayout } from "@/components/dashboard/dashboard-page-layout";
 
 type TeamMember = {
   id: number;
@@ -69,62 +69,46 @@ export default async function TeamShowcase() {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-[#121212] px-6 py-20 text-white sm:px-8 lg:px-14">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.06),transparent_28%),linear-gradient(180deg,rgba(255,255,255,0.02),transparent_34%)]" />
+    <DashboardPageLayout
+      eyebrow="Meet the team"
+      title="Team & Leadership"
+      description="Meet the founders, operators, and supporters moving our mission forward with design, technology, and conviction."
+    >
+      <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+        {teamMembers.map((member) => (
+          <article key={member.id} className="group space-y-4">
+            <div className="overflow-hidden rounded-xl border border-[var(--rule)] bg-[var(--surface-hover)]">
+              <Image
+                src={member.image}
+                alt={member.name}
+                width={480}
+                height={560}
+                unoptimized
+                className="aspect-[1.08/1] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            </div>
 
-      <div className="mx-auto max-w-7xl">
-        <div className="max-w-3xl">
-          <p className="text-sm font-medium uppercase tracking-[0.28em] text-white/45">
-            Meet the team
-          </p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            A team who is not afraid to take risks and bet on themselves.
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/62 sm:text-lg">
-            Meet the founders, operators, and supporters moving our mission
-            forward with design, technology, and conviction.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-x-7 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
-          {teamMembers.map((member) => (
-            <article key={member.id} className="group">
-              <div className="rounded-[1.75rem] bg-black/35 p-4 shadow-[10px_10px_0_rgba(0,0,0,0.24)] ring-1 ring-white/5 transition-transform duration-300 group-hover:-translate-y-1">
-                <div className="overflow-hidden rounded-[1.2rem] bg-[#161616] ring-1 ring-white/8">
-                  {/* ✅ No custom loader — unoptimized handles external URLs directly */}
-                  <Image
-                    src={member.image}
-                    alt={member.name}
-                    width={480}
-                    height={560}
-                    unoptimized
-                    className="aspect-[1.08/1] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="type-section-title text-[var(--ink)]">
+                    {member.name}
+                  </h2>
+                  <p className="type-secondary text-[var(--muted)]">
+                    {member.designation}
+                  </p>
                 </div>
+                <span className="rounded-full border border-[var(--rule)] bg-[var(--surface-hover)] px-3 py-1 type-eyebrow text-[var(--muted)]">
+                  {member.tag}
+                </span>
               </div>
-
-              <div className="mt-4 px-1">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h2 className="text-2xl font-semibold tracking-tight text-white">
-                      {member.name}
-                    </h2>
-                    <p className="mt-1 text-sm font-medium text-white/54">
-                      {member.designation}
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-white/10 bg-white/4 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-white/50">
-                    {member.tag}
-                  </span>
-                </div>
-                <p className="mt-4 max-w-xl text-sm leading-6 text-white/64">
-                  {member.bio}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+              <p className="type-body text-[var(--muted)]">
+                {member.bio}
+              </p>
+            </div>
+          </article>
+        ))}
       </div>
-    </section>
+    </DashboardPageLayout>
   );
 }

@@ -20,7 +20,7 @@ export default function LeaveBalancePage() {
       <DashboardContent className="flex flex-1 flex-col gap-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+            <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
               <Calendar className="size-7 text-primary" />
               Annual Leave Allowances & Balance
             </h1>

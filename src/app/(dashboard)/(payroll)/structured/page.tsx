@@ -19,7 +19,7 @@ export default function StructuredPayrollPage() {
       <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
+          <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
             <Layers className="size-7 text-primary" />
             Salary Component Structures
           </h1>

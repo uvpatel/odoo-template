@@ -230,15 +230,7 @@ export const sidebarSections: SidebarSection[] = [
 ];
 
 export const dayflowWorkspace = {
-  name: "Dayflowflow",
+  name: "Dayflow",
   subtitle: "People operations",
   icon: BadgeCheck,
-};
-
-export const data = {
-  user: {
-    name: "Alex Morgan",
-    email: "alex@dayflowflow.com",
-    avatar: "",
-  },
 };

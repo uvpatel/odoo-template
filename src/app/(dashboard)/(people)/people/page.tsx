@@ -103,8 +103,8 @@ export default function PeoplePage() {
         {/* Page Header */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-              <Users className="size-7 text-primary" />
+            <h1 className="type-page-title text-[var(--ink)] flex items-center gap-2.5">
+              <Users className="size-6 text-primary shrink-0" />
               Employee Directory
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -238,7 +238,7 @@ export default function PeoplePage() {
                 <span>Total Workforce</span>
                 <Users className="size-4 text-primary" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{employees.length}</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">{employees.length}</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               Active full-time & contractors
@@ -251,7 +251,7 @@ export default function PeoplePage() {
                 <span>Engineering</span>
                 <Sparkles className="size-4 text-sky-500" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">
                 {employees.filter((e) => e.departmentName?.toLowerCase().includes("engineer") || e.departmentId === 1).length || 1}
               </CardTitle>
             </CardHeader>
@@ -266,7 +266,7 @@ export default function PeoplePage() {
                 <span>Human Resources</span>
                 <Building2 className="size-4 text-emerald-500" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">
                 {employees.filter((e) => e.departmentName?.toLowerCase().includes("resource") || e.departmentId === 2).length || 1}
               </CardTitle>
             </CardHeader>
@@ -281,7 +281,7 @@ export default function PeoplePage() {
                 <span>New This Month</span>
                 <Calendar className="size-4 text-amber-500" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold text-amber-600 dark:text-amber-400">
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums text-amber-600 dark:text-amber-400">
                 +2
               </CardTitle>
             </CardHeader>

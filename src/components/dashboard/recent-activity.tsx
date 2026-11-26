@@ -56,7 +56,7 @@ export function RecentActivity() {
       <div className="flex items-baseline justify-between">
         <h2
           id="activity-heading"
-          className="font-display text-[28px] font-[var(--display-weight)] leading-[1.1] tracking-[-0.01em] text-[var(--ink)]"
+          className="type-section-title text-[var(--ink)]"
         >
           Recent activity
         </h2>
