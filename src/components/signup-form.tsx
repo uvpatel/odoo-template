@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -159,10 +158,15 @@ export function SignupForm({
         <CardContent className="grid p-0 md:grid-cols-2">
           <form className="p-6 md:p-8" onSubmit={handleSubmit} noValidate>
             <FieldGroup>
-              <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Create your account</h1>
-                <p className="text-sm text-balance text-muted-foreground">
-                  Enter your details below to create your account
+              <div className="flex flex-col items-center gap-1.5 text-center">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+                  Dayflow Workspace
+                </span>
+                <h1 className="font-display text-3xl font-[var(--display-weight)] tracking-[-0.02em] text-[var(--ink)]">
+                  Create your account
+                </h1>
+                <p className="text-sm text-balance text-[var(--muted)]">
+                  Enter your details below to join Dayflow People Operations
                 </p>
               </div>
 
@@ -339,13 +343,34 @@ export function SignupForm({
               </FieldDescription>
             </FieldGroup>
           </form>
-          <div className="relative hidden bg-muted md:block">
-            <Image
-              src="/placeholder.svg"
-              alt="Image"
-              fill
-              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-            />
+          <div className="hidden flex-col justify-between border-l border-[var(--rule)] bg-[var(--surface-hover)] p-8 md:flex">
+            <div>
+              <span className="font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--ink)]">
+                Dayflow
+              </span>
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+                People Operations
+              </p>
+            </div>
+            <div className="space-y-6">
+              <p className="font-display text-2xl leading-snug tracking-[-0.02em] text-[var(--ink)]">
+                Built for clarity across <span className="italic font-normal">every HR workflow</span>.
+              </p>
+              <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)] text-xs text-[var(--muted)]">
+                <div className="py-2.5 flex justify-between">
+                  <span className="font-medium text-[var(--ink)]">Role-aware</span>
+                  <span>Employee, Manager, HR &amp; Admin</span>
+                </div>
+                <div className="py-2.5 flex justify-between">
+                  <span className="font-medium text-[var(--ink)]">Transparent</span>
+                  <span>Real-time leave &amp; shift records</span>
+                </div>
+                <div className="py-2.5 flex justify-between">
+                  <span className="font-medium text-[var(--ink)]">Structured</span>
+                  <span>Unified directory &amp; payroll</span>
+                </div>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>

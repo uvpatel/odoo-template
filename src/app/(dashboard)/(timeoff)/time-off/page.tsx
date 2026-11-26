@@ -16,6 +16,7 @@ import {
   Plane,
   Sparkles,
 } from "lucide-react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useLeaveStore } from "@/stores/use-leave-store";
 
@@ -145,7 +146,7 @@ export default function TimeOffPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Time Off & Leaves" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Page Header */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
@@ -464,7 +465,7 @@ export default function TimeOffPage() {
             </div>
           )}
         </Card>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

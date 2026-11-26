@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useAppStore } from "@/stores/use-app-store";
 import {
@@ -152,7 +153,7 @@ export default function BillingPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Settings & Billing" />
 
-      <div className="flex flex-1 flex-col gap-8 p-4 md:p-6 lg:p-10 max-w-7xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Page Header */}
         <div className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -187,24 +188,22 @@ export default function BillingPage() {
         </div>
 
         {/* Current Active Subscription Banner */}
-        <div className="relative overflow-hidden rounded-2xl border bg-linear-to-br from-primary/10 via-card to-card p-6 md:p-8 shadow-xs">
-          <div className="absolute right-0 top-0 -mt-10 -mr-10 size-60 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-
+        <div className="relative overflow-hidden rounded-xl border border-[var(--rule)] bg-[var(--surface-hover)] p-6 md:p-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-center">
             {/* Plan Info */}
             <div className="space-y-3 lg:col-span-2">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge className="bg-primary text-primary-foreground font-semibold px-3 py-1 gap-1.5 shadow-xs">
+                <Badge className="bg-primary text-primary-foreground font-semibold px-3 py-1 gap-1.5">
                   <Sparkles className="size-3.5" />
                   Active Plan: {activeTeam.plan} ({activeTeam.name})
                 </Badge>
-                <Badge variant="outline" className="border-emerald-500/30 text-emerald-600 bg-emerald-500/10 dark:text-emerald-400">
+                <Badge variant="outline" className="border-[var(--ok-fill)]/30 text-[var(--ok-text)] bg-[var(--ok-fill)]/10">
                   <CheckCircle2 className="size-3 mr-1" />
                   Auto-Renewal Enabled
                 </Badge>
               </div>
 
-              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <h2 className="font-display text-3xl font-[var(--display-weight)] tabular-nums tracking-tight text-[var(--ink)] sm:text-4xl">
                 {activeTeam.plan === "Enterprise" ? "$199" : activeTeam.plan === "Startup" ? "$49" : "$0"}
                 <span className="text-base font-normal text-muted-foreground">/month</span>
               </h2>
@@ -409,7 +408,7 @@ export default function BillingPage() {
             ))}
           </div>
         </div>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

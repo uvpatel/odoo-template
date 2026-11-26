@@ -12,6 +12,7 @@ import {
   Sliders,
 } from "lucide-react";
 import Link from "next/link";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useSettingsStore } from "@/stores/use-settings-store";
 import {
@@ -78,7 +79,7 @@ export default function SettingsPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Settings & Organization" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-10 max-w-6xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Page Header */}
         <div className="flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -439,7 +440,7 @@ export default function SettingsPage() {
             </div>
           </Tabs>
         </form>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

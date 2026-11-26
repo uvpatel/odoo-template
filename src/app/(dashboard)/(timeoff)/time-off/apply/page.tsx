@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useLeaveStore } from "@/stores/use-leave-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -32,7 +33,7 @@ export default function ApplyTimeOffPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Apply For Leave" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-2xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         <div className="flex items-center gap-2">
           <Link href="/time-off">
             <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground">
@@ -120,7 +121,7 @@ export default function ApplyTimeOffPage() {
             </CardFooter>
           </form>
         </Card>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

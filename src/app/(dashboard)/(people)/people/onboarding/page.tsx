@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useEmployeeStore } from "@/stores/use-employee-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +18,7 @@ export default function OnboardingPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Employee Onboarding" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
@@ -104,7 +105,7 @@ export default function OnboardingPage() {
             ))}
           </CardContent>
         </Card>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

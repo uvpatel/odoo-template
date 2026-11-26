@@ -71,7 +71,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   loading: false,
 
-  setField: (field, value) => set({ [field]: value } as any),
+  setField: (field, value) =>
+    set({ [field]: value } as Pick<SettingsState, typeof field>),
   updateFields: (fields) => set(fields),
 
   saveSettings: async () => {

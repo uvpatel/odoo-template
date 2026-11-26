@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useAttendanceStore } from "@/stores/use-attendance-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -34,7 +35,7 @@ export default function RegularizeAttendancePage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Attendance Regularization" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-2xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
             <ClockAlert className="size-7 text-primary" />
@@ -108,7 +109,7 @@ export default function RegularizeAttendancePage() {
             </CardFooter>
           </form>
         </Card>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

@@ -17,7 +17,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  Timer,
+  Building,
 } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useAttendanceStore } from "@/stores/use-attendance-store";
 
@@ -130,57 +134,64 @@ export default function AttendancePage() {
     switch (status.toLowerCase()) {
       case "present":
         return (
-          <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 gap-1 font-medium">
-            <CheckCircle2 className="size-3" /> Present
-          </Badge>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ok-fill)]/25 bg-[var(--ok-fill)]/10 px-2.5 py-1 text-[12px] font-medium text-[var(--ok-text)]">
+            <span className="size-1.5 rounded-full bg-[var(--ok-fill)]" aria-hidden="true" />
+            Present
+          </span>
         );
       case "late":
         return (
-          <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 gap-1 font-medium">
-            <Clock3 className="size-3" /> Late Arrival
-          </Badge>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--warn-fill)]/30 bg-[var(--warn-fill)]/10 px-2.5 py-1 text-[12px] font-medium text-[var(--warn-text)]">
+            <span className="size-1.5 rounded-full bg-[var(--warn-fill)]" aria-hidden="true" />
+            Late Arrival
+          </span>
         );
       case "on-leave":
         return (
-          <Badge variant="outline" className="border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 gap-1 font-medium">
-            <UserCheck className="size-3" /> On Leave
-          </Badge>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-2.5 py-1 text-[12px] font-medium text-[var(--accent)]">
+            <span className="size-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            On Leave
+          </span>
         );
       default:
         return (
-          <Badge variant="outline" className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 gap-1 font-medium">
-            <AlertCircle className="size-3" /> Absent
-          </Badge>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-[12px] font-medium text-destructive">
+            <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />
+            Absent
+          </span>
         );
     }
   };
 
   return (
-    <div className="flex flex-1 flex-col min-h-screen bg-background">
+    <div className="relative flex flex-1 flex-col min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <SiteHeader title="Attendance Logs" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
-        {/* Page Header */}
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-              <CalendarCheck className="size-7 text-primary" />
+      <DashboardContent className="relative z-10 flex flex-1 flex-col gap-8">
+        {/* ===== Page Header ===== */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[var(--rule)] pb-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9F1239] dark:text-[#FB7185]">
+              <Clock className="size-3.5" />
+              <span>Real-Time Workforce Presence</span>
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-[var(--display-weight)] leading-tight tracking-[-0.02em] text-[var(--ink)]">
               Daily Attendance & Shift Records
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Live punch clock records, biometric check-ins, and shift duration summaries.
+            <p className="text-[14px] leading-relaxed text-[var(--muted)] max-w-2xl">
+              Live punch clock records, biometric check-ins, and automated shift duration summaries across all departments.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Button
               variant="outline"
               size="sm"
               onClick={fetchAttendances}
               disabled={loading}
-              className="gap-1.5"
+              className="h-10 px-4 rounded-full border-[var(--rule)] bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--surface-hover)] hover:border-[#9F1239]/30 transition-all font-medium gap-2 shadow-xs"
             >
-              <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
 
@@ -188,34 +199,37 @@ export default function AttendancePage() {
             <Drawer open={isDrawerOpen} onOpenChange={setDrawerOpen}>
               <DrawerTrigger
                 render={
-                  <Button size="sm" className="gap-1.5 shadow-sm" />
+                  <Button
+                    size="sm"
+                    className="h-10 px-5 rounded-full bg-[#9F1239] text-[#FAF7F2] hover:bg-[#881337] active:bg-[#4C0519] transition-all font-semibold gap-2 shadow-sm hover:shadow-md"
+                  />
                 }
               >
                 <Plus className="size-4" />
                 Log Manual Punch
               </DrawerTrigger>
-              <DrawerContent>
+              <DrawerContent className="bg-[var(--bg)] border-t border-[var(--rule)] text-[var(--ink)]">
                 <div className="mx-auto w-full max-w-md">
                   <DrawerHeader>
-                    <DrawerTitle>Record Employee Attendance</DrawerTitle>
-                    <DrawerDescription>
+                    <DrawerTitle className="font-display text-2xl font-[var(--display-weight)]">Record Employee Attendance</DrawerTitle>
+                    <DrawerDescription className="text-xs text-[var(--muted)]">
                       Manually add or correct a punch-in and punch-out timestamp.
                     </DrawerDescription>
                   </DrawerHeader>
 
                   <form onSubmit={handleManualSubmit} className="p-4 space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="userId">Employee</Label>
+                      <Label htmlFor="userId" className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Employee</Label>
                       <Select
                         value={formData.userId}
                         onValueChange={(val) => {
                           if (val) setFormData({ userId: val });
                         }}
                       >
-                        <SelectTrigger id="userId">
+                        <SelectTrigger id="userId" className="border-[var(--rule)] bg-[var(--surface-hover)] focus:ring-[#9F1239]">
                           <SelectValue placeholder="Select employee" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-[var(--bg)] border-[var(--rule)]">
                           {Object.values(employees).map((emp) => (
                             <SelectItem key={emp.id} value={emp.id.toString()}>
                               {emp.firstName} {emp.lastName} ({emp.email})
@@ -226,49 +240,52 @@ export default function AttendancePage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="date">Date</Label>
+                      <Label htmlFor="date" className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Date</Label>
                       <Input
                         id="date"
                         type="date"
                         value={formData.date}
                         onChange={(e) => setFormData({ date: e.target.value })}
                         required
+                        className="border-[var(--rule)] bg-[var(--surface-hover)] focus:ring-[#9F1239]"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="checkIn">Check In Time</Label>
+                        <Label htmlFor="checkIn" className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Check In Time</Label>
                         <Input
                           id="checkIn"
                           type="time"
                           value={formData.checkInTime}
                           onChange={(e) => setFormData({ checkInTime: e.target.value })}
+                          className="border-[var(--rule)] bg-[var(--surface-hover)] focus:ring-[#9F1239]"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="checkOut">Check Out Time</Label>
+                        <Label htmlFor="checkOut" className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Check Out Time</Label>
                         <Input
                           id="checkOut"
                           type="time"
                           value={formData.checkOutTime}
                           onChange={(e) => setFormData({ checkOutTime: e.target.value })}
+                          className="border-[var(--rule)] bg-[var(--surface-hover)] focus:ring-[#9F1239]"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="status">Status</Label>
+                      <Label htmlFor="status" className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Status</Label>
                       <Select
                         value={formData.status}
                         onValueChange={(val) => {
                           if (val) setFormData({ status: val });
                         }}
                       >
-                        <SelectTrigger id="status">
+                        <SelectTrigger id="status" className="border-[var(--rule)] bg-[var(--surface-hover)] focus:ring-[#9F1239]">
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-[var(--bg)] border-[var(--rule)]">
                           <SelectItem value="present">Present</SelectItem>
                           <SelectItem value="late">Late Arrival</SelectItem>
                           <SelectItem value="on-leave">On Leave</SelectItem>
@@ -278,12 +295,16 @@ export default function AttendancePage() {
                     </div>
 
                     <DrawerFooter className="px-0 pt-4">
-                      <Button type="submit" disabled={actionLoading}>
+                      <Button
+                        type="submit"
+                        disabled={actionLoading}
+                        className="h-11 rounded-full bg-[#9F1239] text-[#FAF7F2] hover:bg-[#881337] font-semibold"
+                      >
                         {actionLoading ? "Saving..." : "Save Record"}
                       </Button>
                       <DrawerClose
                         render={
-                          <Button variant="outline" type="button" />
+                          <Button variant="outline" type="button" className="h-11 rounded-full border-[var(--rule)]" />
                         }
                       >
                         Cancel
@@ -296,41 +317,73 @@ export default function AttendancePage() {
           </div>
         </div>
 
-        {/* Live Punch Status Card */}
-        <Card className="border-primary/20 bg-linear-to-r from-primary/5 via-primary/10 to-transparent">
-          <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className="border-primary/40 bg-background text-primary gap-1">
-                  <Sparkles className="size-3" /> Live Punch Clock
-                </Badge>
-                <span className="text-xs text-muted-foreground">
-                  {currentTime ? currentTime.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }) : ""}
+        {/* ===== Live Punch Clock Feature Card (Deep Crimson Centerpiece) (§3 & §5) ===== */}
+        <motion.div
+          whileHover={{ scale: [null, 1.002] }}
+          transition={{ duration: 0.2 }}
+          className="relative overflow-hidden rounded-2xl border border-[#9F1239]/30 bg-gradient-to-br from-[#4C0519] via-[#881337] to-[#9F1239] p-7 sm:p-9 text-[#FAF7F2] shadow-[0_20px_50px_-15px_rgba(76,5,25,0.4)]"
+        >
+          {/* Subtle geometric pattern overlay */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-10 bg-[radial-gradient(#FAF7F2_1px,transparent_1px)] [background-size:16px_16px]"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2]/15 backdrop-blur-md px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FAF7F2]">
+                  <Sparkles className="size-3 text-[#FDA4AF]" />
+                  Live Punch Clock
                 </span>
+                <span className="text-[13px] text-[#FDA4AF]/90 font-medium">
+                  {currentTime
+                    ? currentTime.toLocaleDateString("en-US", {
+                        weekday: "long",
+                        month: "long",
+                        day: "numeric",
+                        year: "numeric",
+                      })
+                    : ""}
+                </span>
+                <span className="text-xs text-[#FDA4AF]/60">· Standard Office Time (UTC+05:30)</span>
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-mono text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
+
+              {/* Clock display */}
+              <div className="flex items-baseline gap-3">
+                <span className="font-display text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.03em] tabular-nums text-[#FAF7F2] drop-shadow-sm">
                   {currentTime ? currentTime.toLocaleTimeString() : "--:--:--"}
                 </span>
-                <span className="text-xs text-muted-foreground">Standard Office Time</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#FDA4AF]/80">
+                  Real-Time Sync
+                </span>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {isCheckedIn
-                  ? `Clocked in at ${userCheckIn?.checkInTime || "Today"}. Ready to clock out when you end shift.`
-                  : "You are currently off duty. Punch in to begin tracking your work hours."}
+
+              <p className="text-[13px] sm:text-[14px] text-[#FAF7F2]/80 max-w-xl leading-relaxed">
+                {isCheckedIn ? (
+                  <>
+                    Active shift started at{" "}
+                    <strong className="text-[#FAF7F2] font-semibold underline decoration-[#FDA4AF]/40 underline-offset-4">
+                      {userCheckIn?.checkInTime || "Today"}
+                    </strong>
+                    . All work hours and milestones are logging automatically.
+                  </>
+                ) : (
+                  "You are currently off duty. Click the action button below to start recording your shift."
+                )}
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            {/* Clock action button */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               {isCheckedIn ? (
                 <Button
                   size="lg"
-                  variant="outline"
                   onClick={() => checkOut()}
                   disabled={actionLoading}
-                  className="gap-2 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 font-semibold"
+                  className="h-14 px-8 rounded-full bg-[#FAF7F2] text-[#4C0519] hover:bg-[#F4E4E8] active:scale-[0.98] transition-all font-semibold text-base shadow-lg hover:shadow-xl gap-2.5"
                 >
-                  <LogOut className="size-4" />
+                  <LogOut className="size-5 text-[#9F1239]" />
                   Clock Out Now
                 </Button>
               ) : (
@@ -338,102 +391,118 @@ export default function AttendancePage() {
                   size="lg"
                   onClick={() => checkIn()}
                   disabled={actionLoading}
-                  className="gap-2 shadow-md font-semibold"
+                  className="h-14 px-8 rounded-full bg-[#FAF7F2] text-[#4C0519] hover:bg-[#F4E4E8] active:scale-[0.98] transition-all font-semibold text-base shadow-lg hover:shadow-xl gap-2.5"
                 >
-                  <LogIn className="size-4" />
+                  <LogIn className="size-5 text-[#9F1239]" />
                   Clock In Now
                 </Button>
               )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </motion.div>
 
-        {/* Summary Metrics */}
+        {/* ===== Attendance Metric Cards ===== */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
-                <span>Present Today</span>
-                <CheckCircle2 className="size-4 text-emerald-500" />
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+          {/* Present Today */}
+          <div className="rounded-xl border border-[var(--rule)] bg-[var(--bg)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+              <span>Present Today</span>
+              <span className="flex size-8 items-center justify-center rounded-full bg-[var(--ok-fill)]/10 text-[var(--ok-text)]">
+                <CheckCircle2 className="size-4" />
+              </span>
+            </div>
+            <div className="mt-3">
+              <span className="font-display text-4xl font-[var(--display-weight)] tabular-nums text-[var(--ok-text)]">
                 {presentCount}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              On-time check-ins
-            </CardContent>
-          </Card>
+              </span>
+              <p className="mt-1 text-[12px] text-[var(--muted)]">
+                On-time office &amp; remote check-ins
+              </p>
+            </div>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
-                <span>Late Arrivals</span>
-                <Clock3 className="size-4 text-amber-500" />
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold text-amber-600 dark:text-amber-400">
+          {/* Late Arrivals */}
+          <div className="rounded-xl border border-[var(--rule)] bg-[var(--bg)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+              <span>Late Arrivals</span>
+              <span className="flex size-8 items-center justify-center rounded-full bg-[var(--warn-fill)]/10 text-[var(--warn-text)]">
+                <Clock3 className="size-4" />
+              </span>
+            </div>
+            <div className="mt-3">
+              <span className="font-display text-4xl font-[var(--display-weight)] tabular-nums text-[var(--warn-text)]">
                 {lateCount}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Past grace threshold
-            </CardContent>
-          </Card>
+              </span>
+              <p className="mt-1 text-[12px] text-[var(--muted)]">
+                Exceeded 15-min grace window
+              </p>
+            </div>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
-                <span>On Leave</span>
-                <UserCheck className="size-4 text-blue-500" />
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+          {/* On Leave */}
+          <div className="rounded-xl border border-[var(--rule)] bg-[var(--bg)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
+              <span>On Leave</span>
+              <span className="flex size-8 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">
+                <UserCheck className="size-4" />
+              </span>
+            </div>
+            <div className="mt-3">
+              <span className="font-display text-4xl font-[var(--display-weight)] tabular-nums text-[var(--accent)]">
                 {onLeaveCount}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Approved time-off
-            </CardContent>
-          </Card>
+              </span>
+              <p className="mt-1 text-[12px] text-[var(--muted)]">
+                Approved casual, paid, or sick leaves
+              </p>
+            </div>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
-                <span>Total Tracked</span>
-                <CalendarCheck className="size-4 text-primary" />
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold">{totalCount}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Recorded shifts
-            </CardContent>
-          </Card>
+          {/* Total Tracked */}
+          <div className="rounded-xl border border-[var(--rule)] bg-[var(--bg)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+              <span>Total Tracked</span>
+              <span className="flex size-8 items-center justify-center rounded-full bg-[var(--surface-tint)] text-[var(--ink)]">
+                <CalendarCheck className="size-4" />
+              </span>
+            </div>
+            <div className="mt-3">
+              <span className="font-display text-4xl font-[var(--display-weight)] tabular-nums text-[var(--ink)]">
+                {totalCount}
+              </span>
+              <p className="mt-1 text-[12px] text-[var(--muted)]">
+                Recorded employee shifts today
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Filter Controls */}
-        <Card className="p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* ===== Search and Filter Controls (Crimson Focus & Border Polish) ===== */}
+        <div className="rounded-xl border border-[var(--rule)] bg-[var(--surface-tint)]/25 p-4 sm:p-5 backdrop-blur-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[var(--muted)]" />
               <Input
-                placeholder="Search by employee name or notes..."
-                className="pl-9 h-9"
+                placeholder="Search by employee name, ID, or notes..."
+                className="h-11 pl-10 pr-4 rounded-lg border-[var(--rule)] bg-[var(--bg)] text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:ring-2 focus-visible:ring-[#9F1239] focus-visible:border-transparent transition-all"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <Filter className="size-4 text-muted-foreground hidden sm:block" />
+            <div className="flex items-center gap-3">
+              <span className="text-[13px] font-medium text-[var(--muted)] hidden sm:inline-flex items-center gap-1.5">
+                <Filter className="size-4" /> Filter status:
+              </span>
               <Select
                 value={statusFilter}
                 onValueChange={(val) => {
                   if (val) setStatusFilter(val);
                 }}
               >
-                <SelectTrigger className="w-[160px] h-9">
-                  <SelectValue placeholder="Status Filter" />
+                <SelectTrigger className="h-11 w-[180px] rounded-lg border-[var(--rule)] bg-[var(--bg)] text-[var(--ink)] focus:ring-[#9F1239]">
+                  <SelectValue placeholder="All Statuses" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-[var(--bg)] border-[var(--rule)] text-[var(--ink)]">
                   <SelectItem value="all">All Statuses</SelectItem>
                   <SelectItem value="present">Present</SelectItem>
                   <SelectItem value="late">Late Arrival</SelectItem>
@@ -443,87 +512,97 @@ export default function AttendancePage() {
               </Select>
             </div>
           </div>
-        </Card>
+        </div>
 
-        {/* Attendance Table */}
-        <Card>
-          <CardHeader className="px-6 py-4 border-b">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-base">Shift Records</CardTitle>
-                <CardDescription className="text-xs">
-                  Showing {paginatedAttendances.length} of {filteredAttendances.length} shift logs
-                </CardDescription>
-              </div>
+        {/* ===== Shift Records Table with Crimson Styling (§3 & §5) ===== */}
+        <div className="overflow-hidden rounded-xl border border-[var(--rule)] bg-[var(--bg)] shadow-xs">
+          <div className="flex items-center justify-between border-b border-[var(--rule)] bg-[var(--surface-hover)] px-6 py-4">
+            <div>
+              <h2 className="font-display text-xl font-[var(--display-weight)] text-[var(--ink)]">
+                Shift Records
+              </h2>
+              <p className="text-[12px] text-[var(--muted)]">
+                Showing {paginatedAttendances.length} of {filteredAttendances.length} shift logs
+              </p>
             </div>
-          </CardHeader>
-          <CardContent className="p-0 overflow-x-auto">
+          </div>
+
+          <div className="overflow-x-auto">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-[var(--surface-tint)]/40 border-b border-[var(--rule)]">
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[80px]">ID</TableHead>
-                  <TableHead>Employee</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Check In</TableHead>
-                  <TableHead>Check Out</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Notes</TableHead>
+                  <TableHead className="w-[80px] text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">ID</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Employee</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Date</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Check In</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Check Out</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Status</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Notes</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody className="divide-y divide-[var(--rule)]">
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                    <TableCell colSpan={7} className="h-36 text-center text-[var(--muted)]">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <RefreshCw className="size-5 animate-spin text-primary" />
-                        <span>Loading shift logs...</span>
+                        <RefreshCw className="size-5 animate-spin text-[#9F1239]" />
+                        <span className="text-sm">Synchronizing shift logs...</span>
                       </div>
                     </TableCell>
                   </TableRow>
                 ) : paginatedAttendances.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
-                      <div className="flex flex-col items-center justify-center gap-1">
-                        <AlertCircle className="size-6 text-muted-foreground" />
-                        <span className="text-sm font-medium">No attendance records found</span>
-                        <span className="text-xs">Try clearing filters or log a new shift.</span>
+                    <TableCell colSpan={7} className="h-36 text-center text-[var(--muted)]">
+                      <div className="flex flex-col items-center justify-center gap-1.5">
+                        <AlertCircle className="size-6 text-[var(--muted)]" />
+                        <span className="text-sm font-semibold text-[var(--ink)]">No attendance records found</span>
+                        <span className="text-xs">Adjust your search query or clear the status filter.</span>
                       </div>
                     </TableCell>
                   </TableRow>
                 ) : (
                   paginatedAttendances.map((rec) => {
                     const emp = employees[rec.userId];
+                    const initials = emp?.firstName ? `${emp.firstName[0]}${emp.lastName?.[0] || ""}` : "U";
+
                     return (
-                      <TableRow key={rec.id}>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
+                      <TableRow
+                        key={rec.id}
+                        className="transition-colors hover:bg-[var(--surface-hover)] group"
+                      >
+                        <TableCell className="font-mono text-xs text-[var(--muted)]">
                           #{rec.id}
                         </TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-2">
-                            <div className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
-                              {emp?.firstName ? emp.firstName[0] : "U"}
-                            </div>
+                          <div className="flex items-center gap-3">
+                            <span className="flex size-8 items-center justify-center rounded-full border border-[var(--avatar-line)] bg-[var(--surface-tint)] font-display text-xs font-semibold text-[var(--ink)] group-hover:border-[#9F1239]/40 transition-colors">
+                              {initials}
+                            </span>
                             <div>
-                              <div className="font-medium text-xs">
+                              <div className="text-[13px] font-semibold text-[var(--ink)]">
                                 {emp ? `${emp.firstName} ${emp.lastName}` : `User ${rec.userId}`}
                               </div>
-                              <div className="text-[11px] text-muted-foreground">
-                                {emp?.email || "internal"}
+                              <div className="text-[11px] text-[var(--muted)]">
+                                {emp?.email || "internal@dayflowflow.com"}
                               </div>
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="text-xs font-medium">
-                          {new Date(rec.date).toLocaleDateString()}
+                        <TableCell className="text-xs text-[var(--ink)] font-medium">
+                          {new Date(rec.date).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
                         </TableCell>
-                        <TableCell className="text-xs font-mono">
-                          {rec.checkInTime || <span className="text-muted-foreground">—</span>}
+                        <TableCell className="text-xs font-mono tabular-nums text-[var(--ink)]">
+                          {rec.checkInTime || <span className="text-[var(--muted)]">—</span>}
                         </TableCell>
-                        <TableCell className="text-xs font-mono">
-                          {rec.checkOutTime || <span className="text-muted-foreground">—</span>}
+                        <TableCell className="text-xs font-mono tabular-nums text-[var(--ink)]">
+                          {rec.checkOutTime || <span className="text-[var(--muted)]">—</span>}
                         </TableCell>
                         <TableCell>{getStatusBadge(rec.status)}</TableCell>
-                        <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
+                        <TableCell className="max-w-[200px] truncate text-xs text-[var(--muted)]">
                           {rec.notes || "—"}
                         </TableCell>
                       </TableRow>
@@ -532,13 +611,13 @@ export default function AttendancePage() {
                 )}
               </TableBody>
             </Table>
-          </CardContent>
+          </div>
 
           {/* Pagination Footer */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-6 py-3 border-t">
-              <p className="text-xs text-muted-foreground">
-                Page {page} of {totalPages}
+            <div className="flex items-center justify-between px-6 py-4 border-t border-[var(--rule)] bg-[var(--surface-hover)]">
+              <p className="text-xs text-[var(--muted)]">
+                Page <strong className="text-[var(--ink)]">{page}</strong> of {totalPages}
               </p>
               <div className="flex items-center gap-2">
                 <Button
@@ -546,7 +625,7 @@ export default function AttendancePage() {
                   size="sm"
                   disabled={page <= 1}
                   onClick={() => setPage(page - 1)}
-                  className="h-8 gap-1 text-xs"
+                  className="h-8 gap-1 text-xs rounded-full border-[var(--rule)] bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--surface-tint)]"
                 >
                   <ChevronLeft className="size-3.5" />
                   Previous
@@ -556,7 +635,7 @@ export default function AttendancePage() {
                   size="sm"
                   disabled={page >= totalPages}
                   onClick={() => setPage(page + 1)}
-                  className="h-8 gap-1 text-xs"
+                  className="h-8 gap-1 text-xs rounded-full border-[var(--rule)] bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--surface-tint)]"
                 >
                   Next
                   <ChevronRight className="size-3.5" />
@@ -564,8 +643,8 @@ export default function AttendancePage() {
               </div>
             </div>
           )}
-        </Card>
-      </div>
+        </div>
+      </DashboardContent>
     </div>
   );
 }

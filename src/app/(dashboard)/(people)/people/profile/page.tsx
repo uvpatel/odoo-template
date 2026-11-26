@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useAuthStore } from "@/stores/use-auth-store";
 import { useAttendanceStore } from "@/stores/use-attendance-store";
@@ -52,7 +53,7 @@ const { data, isPending, error } = authClient.useSession();
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="User Profile" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-10 max-w-4xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Profile Card */}
         <Card>
           <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-6">
@@ -164,7 +165,7 @@ const { data, isPending, error } = authClient.useSession();
             </CardContent>
           </Card>
         </div>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useSettingsStore } from "@/stores/use-settings-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,7 +23,7 @@ export default function PeopleSettingsPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="People & Directory Settings" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-4xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
             <Sliders className="size-7 text-primary" />
@@ -87,7 +88,7 @@ export default function PeopleSettingsPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
   ChevronRight,
   User,
 } from "lucide-react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useLeaveStore } from "@/stores/use-leave-store";
 
@@ -110,19 +111,19 @@ export default function LeaveApprovalsPage() {
     switch (status.toLowerCase()) {
       case "approved":
         return (
-          <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 gap-1 font-medium">
+          <Badge variant="outline" className="border-[var(--ok-fill)]/30 bg-[var(--ok-fill)]/10 text-[var(--ok-text)] gap-1 font-medium">
             <CheckCircle2 className="size-3" /> Approved
           </Badge>
         );
       case "rejected":
         return (
-          <Badge variant="outline" className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 gap-1 font-medium">
+          <Badge variant="outline" className="border-destructive/30 bg-destructive/10 text-destructive gap-1 font-medium">
             <XCircle className="size-3" /> Rejected
           </Badge>
         );
       default:
         return (
-          <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 gap-1 font-medium">
+          <Badge variant="outline" className="border-[var(--warn-fill)]/30 bg-[var(--warn-fill)]/10 text-[var(--warn-text)] gap-1 font-medium">
             <Clock className="size-3" /> Pending Review
           </Badge>
         );
@@ -133,15 +134,17 @@ export default function LeaveApprovalsPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Leave Approvals" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Page Header */}
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-              <FileCheck2 className="size-7 text-primary" />
-              Leave Approvals & Authorizations
+        <div className="flex flex-col gap-2 border-b border-[var(--rule)] pb-6 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-1">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+              Time Off Governance
+            </span>
+            <h1 className="font-display text-3xl font-[var(--display-weight)] tracking-[-0.02em] text-[var(--ink)] sm:text-4xl">
+              Leave Approvals &amp; Authorizations
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-[var(--muted)]">
               Review, approve, or reject team leave requests and time-off balances.
             </p>
           </div>
@@ -151,7 +154,7 @@ export default function LeaveApprovalsPage() {
             size="sm"
             onClick={fetchLeaveData}
             disabled={loading}
-            className="gap-1.5 w-fit"
+            className="gap-1.5 w-fit rounded-full"
           >
             <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -160,13 +163,13 @@ export default function LeaveApprovalsPage() {
 
         {/* Summary Metrics */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="border-amber-500/20 bg-amber-500/5">
+          <Card>
             <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
+              <CardDescription className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em]">
                 <span>Pending Review</span>
-                <Clock className="size-4 text-amber-500" />
+                <Clock className="size-4 text-[var(--warn-text)]" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold text-amber-600 dark:text-amber-400">
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums text-[var(--warn-text)]">
                 {pendingCount}
               </CardTitle>
             </CardHeader>
@@ -177,13 +180,15 @@ export default function LeaveApprovalsPage() {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
+              <CardDescription className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em]">
                 <span>Approved</span>
-                <CheckCircle2 className="size-4 text-emerald-500" />
+                <CheckCircle2 className="size-4 text-[var(--ok-text)]" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{approvedCount}</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums text-[var(--ok-text)]">
+                {approvedCount}
+              </CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-emerald-600 font-medium">
+            <CardContent className="text-xs text-[var(--ok-text)] font-medium">
               Authorized time-off
             </CardContent>
           </Card>
@@ -411,7 +416,7 @@ export default function LeaveApprovalsPage() {
             </div>
           )}
         </Card>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

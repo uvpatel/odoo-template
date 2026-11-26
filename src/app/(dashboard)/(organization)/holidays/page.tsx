@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useOrganizationStore, Holiday } from "@/stores/use-organization-store";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,7 +33,7 @@ export default function HolidayPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Holiday Calendar" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Header */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -87,7 +88,7 @@ export default function HolidayPage() {
             );
           })}
         </div>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

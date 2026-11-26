@@ -11,7 +11,7 @@ export const employees = pgTable("employees", {
   email: text("email").notNull().unique(),
   phoneNumber: text("phone_number").notNull(),
   departmentId: integer("department_id"),
-  roleId: integer("role_id"),
+  role: text("role"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
@@ -57,7 +57,9 @@ export const leaveTypes = pgTable("leave_types", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
   description: text("description"),
-  quota: integer("quota").default(12),
+  requiresBalance: boolean("requires_balance").default(true),
+  active: boolean("active").default(true),
+  organizationId: text("organization_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

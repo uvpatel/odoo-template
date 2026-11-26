@@ -9,14 +9,19 @@ export interface AuthUser {
   role?: string;
 }
 
+export interface AuthSession {
+  user?: AuthUser | null;
+  [key: string]: unknown;
+}
+
 interface AuthState {
   user: AuthUser | null;
-  session: any | null;
+  session: AuthSession | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   isLoggingOut: boolean;
   setUser: (user: AuthUser | null) => void;
-  setSession: (session: any) => void;
+  setSession: (session: AuthSession | null) => void;
   setIsLoggingOut: (isLoggingOut: boolean) => void;
   getInitials: () => string;
   logout: (onSuccess?: () => void) => Promise<void>;

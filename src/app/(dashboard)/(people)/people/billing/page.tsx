@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useAppStore } from "@/stores/use-app-store";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,7 +74,7 @@ export default function PricingBillingPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Plans & Pricing" />
 
-      <div className="flex flex-1 flex-col gap-8 p-4 md:p-6 lg:p-10 max-w-6xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <Badge variant="outline" className="text-xs font-semibold uppercase tracking-wider text-primary border-primary/30">
             Subscription Plans
@@ -136,7 +137,7 @@ export default function PricingBillingPage() {
             </Card>
           ))}
         </div>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

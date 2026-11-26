@@ -1,202 +1,244 @@
-import React from "react"
+import type { LucideIcon } from "lucide-react";
 import {
+  BadgeCheck,
   Building2,
-  Clock,
-  Calendar,
-  Users,
-  CreditCard,
-  Settings2,
-  CheckSquare,
+  CalendarDays,
+  CircleDollarSign,
+  Clock3,
+  FileCheck2,
   LayoutDashboard,
-  CalendarCheck2,
+  Settings2,
   Shield,
-  Layers,
-  Sparkles,
-  Plane,
-} from "lucide-react"
-import { ModeToggle } from "@/components/modetoggle"
+  UserRound,
+  UsersRound,
+} from "lucide-react";
+
+export type DayflowRole = "employee" | "manager" | "hr" | "admin";
+
+export type SidebarChildItem = {
+  title: string;
+  url: string;
+  roles?: DayflowRole[];
+  matchUrls?: string[]; // Additional URLs that activate this child
+};
+
+export type SidebarItem = {
+  title: string;
+  url: string;
+  icon: LucideIcon;
+  roles?: DayflowRole[];
+  matchUrls?: string[]; // Additional URLs that activate this item/parent
+  items?: SidebarChildItem[];
+};
+
+export type SidebarSection = {
+  label: string;
+  items: SidebarItem[];
+};
+
+export const sidebarSections: SidebarSection[] = [
+  {
+    label: "Today",
+    items: [
+      {
+        title: "Dashboard",
+        url: "/dashboard",
+        icon: LayoutDashboard,
+      },
+    ],
+  },
+  {
+    label: "My workday",
+    items: [
+      {
+        title: "Attendance",
+        url: "/attendance",
+        icon: Clock3,
+        items: [
+          {
+            title: "Attendance log",
+            url: "/attendance",
+          },
+          {
+            title: "Daily view",
+            url: "/attendance/daily",
+          },
+          {
+            title: "Weekly timesheet",
+            url: "/attendance/weekly",
+          },
+          {
+            title: "Regularization",
+            url: "/attendance/regularization",
+            matchUrls: ["/attendance/regulize"],
+          },
+        ],
+      },
+      {
+        title: "Time off",
+        url: "/time-off",
+        icon: CalendarDays,
+        items: [
+          {
+            title: "My requests",
+            url: "/time-off",
+          },
+          {
+            title: "Request time off",
+            url: "/time-off/apply",
+          },
+          {
+            title: "Leave balances",
+            url: "/time-off/balance",
+          },
+        ],
+      },
+      {
+        title: "My profile",
+        url: "/people/profile",
+        icon: UserRound,
+      },
+    ],
+  },
+  {
+    label: "Team & Operations",
+    items: [
+      {
+        title: "People",
+        url: "/people",
+        icon: UsersRound,
+        items: [
+          {
+            title: "Employee directory",
+            url: "/people",
+          },
+          {
+            title: "Onboarding",
+            url: "/people/onboarding",
+          },
+          {
+            title: "People billing",
+            url: "/people/billing",
+          },
+          {
+            title: "Directory settings",
+            url: "/people/settings",
+          },
+        ],
+      },
+      {
+        title: "Approvals",
+        url: "/approvals/leave",
+        icon: FileCheck2,
+        matchUrls: ["/approvels/leave"],
+        items: [
+          {
+            title: "Leave approvals",
+            url: "/approvals/leave",
+            matchUrls: ["/approvels/leave"],
+          },
+        ],
+      },
+      {
+        title: "Organization",
+        url: "/organization",
+        icon: Building2,
+        items: [
+          {
+            title: "Teams & structure",
+            url: "/organization",
+          },
+          {
+            title: "Departments",
+            url: "/organization/departments",
+          },
+          {
+            title: "Roles & permissions",
+            url: "/roles",
+          },
+          {
+            title: "Holiday calendar",
+            url: "/holidays",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Finance & System",
+    items: [
+      {
+        title: "Payroll",
+        url: "/payroll",
+        icon: CircleDollarSign,
+        items: [
+          {
+            title: "Payslips registry",
+            url: "/payroll",
+          },
+          {
+            title: "Salary structures",
+            url: "/payroll/structured",
+            matchUrls: ["/structured"],
+          },
+        ],
+      },
+      {
+        title: "Settings",
+        url: "/settings",
+        icon: Settings2,
+        items: [
+          {
+            title: "Policies & General",
+            url: "/settings",
+          },
+          {
+            title: "Team settings",
+            url: "/settings/team",
+          },
+          {
+            title: "Billing & plans",
+            url: "/settings/billing",
+          },
+        ],
+      },
+      {
+        title: "Access Portals",
+        url: "/admin",
+        icon: Shield,
+        items: [
+          {
+            title: "Admin console",
+            url: "/admin",
+          },
+          {
+            title: "Manager portal",
+            url: "/manager",
+          },
+          {
+            title: "HR operations",
+            url: "/hr",
+          },
+          {
+            title: "Employee self-service",
+            url: "/employee",
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const dayflowWorkspace = {
+  name: "Dayflowflow",
+  subtitle: "People operations",
+  icon: BadgeCheck,
+};
 
 export const data = {
-  teams: [
-    {
-      name: "Dayflow Inc",
-      logo: <Building2 className="size-4" />,
-      plan: "Enterprise",
-    },
-    {
-      name: "Dayflow Corp.",
-      logo: <Layers className="size-4" />,
-      plan: "Startup",
-    },
-    {
-      name: "Dayflow Lite",
-      logo: <Sparkles className="size-4" />,
-      plan: "Free",
-    },
-    {
-      name: "Theme",
-      logo: <ModeToggle />,
-      plan: "",
-    },
-  ],
-  navMain: [
-    {
-      title: "Dashboard",
-      url: "/dashboard",
-      icon: <LayoutDashboard className="size-4" />,
-      isActive: true,
-      items: [
-        {
-          title: "Overview",
-          url: "/dashboard",
-        },
-      ],
-    },
-    {
-      title: "Attendance",
-      url: "/attendance",
-      icon: <Clock className="size-4" />,
-      items: [
-        {
-          title: "Attendance Logs",
-          url: "/attendance",
-        },
-        {
-          title: "Daily Attendance",
-          url: "/attendance/daily",
-        },
-        {
-          title: "Weekly Timesheet",
-          url: "/attendance/weekly",
-        },
-        {
-          title: "Regularization",
-          url: "/attendance/regulize",
-        },
-      ],
-    },
-    {
-      title: "Time Off",
-      url: "/time-off",
-      icon: <Plane className="size-4" />,
-      items: [
-        {
-          title: "Leave History",
-          url: "/time-off",
-        },
-        {
-          title: "Apply for Leave",
-          url: "/time-off/apply",
-        },
-        {
-          title: "Leave Balances",
-          url: "/time-off/balance",
-        },
-      ],
-    },
-    {
-      title: "Approvals",
-      url: "/approvels/leave",
-      icon: <CheckSquare className="size-4" />,
-      items: [
-        {
-          title: "Leave Approvals",
-          url: "/approvels/leave",
-        },
-      ],
-    },
-    {
-      title: "People",
-      url: "/people",
-      icon: <Users className="size-4" />,
-      items: [
-        {
-          title: "Employee Directory",
-          url: "/people",
-        },
-        {
-          title: "Onboarding",
-          url: "/people/onboarding",
-        },
-        {
-          title: "My Profile",
-          url: "/people/profile",
-        },
-        {
-          title: "Directory Settings",
-          url: "/people/settings",
-        },
-      ],
-    },
-    {
-      title: "Organization",
-      url: "/organization",
-      icon: <Building2 className="size-4" />,
-      items: [
-        {
-          title: "Teams & Units",
-          url: "/organization",
-        },
-        {
-          title: "Departments",
-          url: "/organization/departments",
-        },
-        {
-          title: "Roles & Permissions",
-          url: "/roles",
-        },
-        {
-          title: "Holiday Calendar",
-          url: "/holidays",
-        },
-      ],
-    },
-    {
-      title: "Payroll",
-      url: "/payroll",
-      icon: <CreditCard className="size-4" />,
-      items: [
-        {
-          title: "Payslip Registry",
-          url: "/payroll",
-        },
-        {
-          title: "Salary Structures",
-          url: "/payroll/structured",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "/settings",
-      icon: <Settings2 className="size-4" />,
-      items: [
-        {
-          title: "Organization Policies",
-          url: "/settings",
-        },
-        {
-          title: "Billing & Plans",
-          url: "/settings/billing",
-        },
-      ],
-    },
-  ],
-  projects: [
-    {
-      name: "Holiday Calendar",
-      url: "/holidays",
-      icon: <CalendarCheck2 className="size-4" />,
-    },
-    {
-      name: "Role Access Control",
-      url: "/roles",
-      icon: <Shield className="size-4" />,
-    },
-    {
-      name: "Subscription & Plans",
-      url: "/settings/billing",
-      icon: <CreditCard className="size-4" />,
-    },
-  ],
-}
+  user: {
+    name: "Alex Morgan",
+    email: "alex@dayflowflow.com",
+    avatar: "",
+  },
+};

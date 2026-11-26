@@ -13,7 +13,7 @@ export async function setRole(formData: FormData): Promise<void> {
     if (id) {
       await db
         .update(employees)
-        .set({ roleId: Number(role) || null })
+        .set({ role: role || null })
         .where(eq(employees.id, Number(id)));
     }
     revalidatePath('/admin');
@@ -29,7 +29,7 @@ export async function removeRole(formData: FormData): Promise<void> {
     if (id) {
       await db
         .update(employees)
-        .set({ roleId: null })
+        .set({ role: null })
         .where(eq(employees.id, Number(id)));
     }
     revalidatePath('/admin');

@@ -66,14 +66,14 @@ export default async function AdminDashboard({
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">{emp.email}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Phone: {emp.phoneNumber}
+                  Phone: {emp.phoneNumber} {emp.role ? `· Role: ${emp.role}` : ""}
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
                 <form action={setRole} className="flex items-center gap-2">
                   <input type="hidden" value={emp.id} name="id" />
-                  <input type="hidden" value="1" name="role" />
+                  <input type="hidden" value="Lead" name="role" />
                   <Button type="submit" size="sm" variant="outline">
                     Make Lead
                   </Button>

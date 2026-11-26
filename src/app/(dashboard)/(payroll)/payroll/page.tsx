@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { usePayrollStore, Payslip } from "@/stores/use-payroll-store";
 import { useEmployeeStore } from "@/stores/use-employee-store";
@@ -37,22 +38,24 @@ export default function PayrollPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Payroll & Payslips" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Header */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl flex items-center gap-2">
-              <CreditCard className="size-7 text-primary" />
-              Payroll Disbursement & Payslips
+        <div className="flex flex-col gap-2 border-b border-[var(--rule)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+              Payroll Ledger
+            </span>
+            <h1 className="font-display text-3xl font-[var(--display-weight)] tracking-[-0.02em] text-[var(--ink)] sm:text-4xl">
+              Payroll Disbursement &amp; Payslips
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-[var(--muted)]">
               Manage salary processing, tax deductions, and employee pay stubs for {selectedPeriod}.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <Link href="/payroll/structured">
-              <Button variant="outline" size="sm" className="gap-1.5">
+              <Button variant="outline" size="sm" className="gap-1.5 rounded-full">
                 <FileText className="size-4" />
                 Salary Structures
               </Button>
@@ -64,11 +67,11 @@ export default function PayrollPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
+              <CardDescription className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em]">
                 <span>Total Net Payroll</span>
-                <DollarSign className="size-4 text-emerald-500" />
+                <DollarSign className="size-4 text-[var(--ok-text)]" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums text-[var(--ok-text)]">
                 ${totalDisbursed.toLocaleString()}
               </CardTitle>
             </CardHeader>
@@ -79,11 +82,13 @@ export default function PayrollPage() {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
+              <CardDescription className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em]">
                 <span>Payslips Generated</span>
-                <FileText className="size-4 text-primary" />
+                <FileText className="size-4 text-[var(--accent)]" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">{payslips.length}</CardTitle>
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">
+                {payslips.length}
+              </CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
               {paidCount} paid, {payslips.length - paidCount} pending
@@ -92,11 +97,11 @@ export default function PayrollPage() {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription className="flex items-center justify-between">
+              <CardDescription className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em]">
                 <span>Disbursement Status</span>
-                <CheckCircle2 className="size-4 text-amber-500" />
+                <CheckCircle2 className="size-4 text-[var(--warn-text)]" />
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">
+              <CardTitle className="font-display text-4xl font-[var(--display-weight)] tabular-nums">
                 {Math.round((paidCount / (payslips.length || 1)) * 100)}%
               </CardTitle>
             </CardHeader>
@@ -139,18 +144,18 @@ export default function PayrollPage() {
                       <div className="text-[11px] text-muted-foreground">{slip.month} {slip.year}</div>
                     </TableCell>
                     <TableCell className="text-xs font-mono">${slip.basicSalary.toLocaleString()}</TableCell>
-                    <TableCell className="text-xs font-mono text-emerald-600">+${slip.allowances.toLocaleString()}</TableCell>
-                    <TableCell className="text-xs font-mono text-rose-600">-${slip.deductions.toLocaleString()}</TableCell>
+                    <TableCell className="text-xs font-mono text-[var(--ok-text)]">+${slip.allowances.toLocaleString()}</TableCell>
+                    <TableCell className="text-xs font-mono text-destructive">-${slip.deductions.toLocaleString()}</TableCell>
                     <TableCell className="text-xs font-mono font-bold text-foreground">
                       ${slip.netSalary.toLocaleString()}
                     </TableCell>
                     <TableCell>
                       {slip.status === "paid" ? (
-                        <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 text-xs">
+                        <Badge variant="outline" className="border-[var(--ok-fill)]/30 bg-[var(--ok-fill)]/10 text-[var(--ok-text)] text-xs">
                           Paid
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-600 text-xs">
+                        <Badge variant="outline" className="border-[var(--warn-fill)]/30 bg-[var(--warn-fill)]/10 text-[var(--warn-text)] text-xs">
                           Processed
                         </Badge>
                       )}
@@ -183,7 +188,7 @@ export default function PayrollPage() {
             </Table>
           </CardContent>
         </Card>
-      </div>
+      </DashboardContent>
     </div>
   );
 }

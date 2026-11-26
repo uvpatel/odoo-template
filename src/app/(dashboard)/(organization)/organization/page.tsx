@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { SiteHeader } from "@/components/site-header";
 import { useOrganizationStore } from "@/stores/use-organization-store";
 import { useEmployeeStore } from "@/stores/use-employee-store";
@@ -23,7 +24,7 @@ export default function OrganizationPage() {
     <div className="flex flex-1 flex-col min-h-screen bg-background">
       <SiteHeader title="Organization Structure" />
 
-      <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+      <DashboardContent className="flex flex-1 flex-col gap-6">
         {/* Header */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -81,7 +82,7 @@ export default function OrganizationPage() {
             );
           })}
         </div>
-      </div>
+      </DashboardContent>
     </div>
   );
 }
