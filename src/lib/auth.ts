@@ -39,7 +39,7 @@ export const auth = betterAuth({
   },
   trustedOrigins: getAuthTrustedOrigins(),
   rateLimit: {
-    storage: "database",
+    storage: "memory",
   },
   advanced: {
     trustedProxyHeaders: true,
